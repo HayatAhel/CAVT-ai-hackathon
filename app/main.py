@@ -59,7 +59,7 @@ def create_app(data=DATA, audit_path=None, filing_log=None):
 
     @app.get("/")
     def index():
-        return FileResponse(STATIC / "index.html")
+        return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-store"})   # never serve a stale page against a newer API
 
     @app.post("/api/ask")
     def ask(a: Ask, user: str = Depends(current_user)):

@@ -234,3 +234,9 @@ def test_t6_three_concurrent_users(env):
     times = sorted(t for t, _ in res[0])
     print(f"\n30 requests, 3 concurrent: median {times[len(times)//2]:.1f} ms, max {times[-1]:.1f} ms")
     assert times[-1] < 2000
+
+
+def test_page_is_never_cached_and_has_login_not_dropdown(env):
+    c, *_ = env; r = c.anon().get("/")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
+    assert 'id="login"' in r.text and "Acting as" not in r.text
