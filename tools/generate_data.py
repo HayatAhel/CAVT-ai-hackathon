@@ -284,6 +284,11 @@ users = {
     "hr": {"name": "HR manager", "roles": ["public", "internal", "hr"]},
     "reviewer": {"name": "Documentation reviewer", "roles": ["public", "internal", "reviewer"]},
 }
+# DUMMY demo accounts: staff ID + password "demo-<account>". Only salted hashes are stored.
+import sys; sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from app.auth import hash_password
+for i, (k, v) in enumerate(users.items()):
+    v["staff_id"] = f"CAVT-{1000 + i}"; v["password_hash"] = hash_password("demo-" + k)
 (DATA / "users.json").write_text(json.dumps(users, indent=1), encoding="utf-8")
 
 guide = {"_note": "TEAM-WRITTEN synthetic filing guide. CAVT's official documentation classification guide has not been supplied; replace this file when it is.",

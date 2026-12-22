@@ -12,10 +12,36 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
 
+class Browsers:
+    """One real signed-in browser (own cookie jar) per account. Tests still say which account acts via the
+    'user' key, but it is only used to pick the browser: the server never receives it."""
+    def __init__(self, app):
+        self.app, self.b = app, {}
+
+    def _c(self, user):
+        if user not in self.b:
+            c = TestClient(self.app)
+            ok = c.post("/api/login", json={"staff_id": USERS[user]["staff_id"], "password": "demo-" + user})
+            assert ok.status_code == 200
+            self.b[user] = c
+        return self.b[user]
+
+    def get(self, url, params=None):
+        params = dict(params or {}); return self._c(params.pop("user")).get(url, params=params)
+
+    def post(self, url, json=None):
+        json = dict(json); return self._c(json.pop("user")).post(url, json=json)
+
+    def anon(self): return TestClient(self.app)
+
+
+USERS = json.loads((DATA / "users.json").read_text(encoding="utf-8"))
+
+
 @pytest.fixture()
 def env(tmp_path):
     a, f = tmp_path / "audit.jsonl", tmp_path / "filing.jsonl"
-    return TestClient(create_app(audit_path=a, filing_log=f)), a, f
+    return Browsers(create_app(audit_path=a, filing_log=f)), a, f
 
 
 def ask(c, u, q): return c.post("/api/ask", json={"user": u, "q": q}).json()
@@ -127,9 +153,45 @@ def test_t3_audit_log_records_blocked_attempt(env):
     assert c.get("/api/audit", params={"user": "reviewer"}).status_code == 200
 
 
-def test_unknown_user_rejected(env):
-    c, *_ = env
-    assert c.post("/api/ask", json={"user": "mallory", "q": "policy"}).status_code == 401
+# ---- login: identity and role come from the server session only
+def test_login_required_for_every_data_endpoint(env):
+    c, *_ = env; a = c.anon()
+    assert a.post("/api/ask", json={"q": "policy"}).status_code == 401
+    assert a.get("/api/search", params={"q": "policy"}).status_code == 401
+    assert a.get("/api/doc/SHR-PRC-PROC-V3.0").status_code == 401
+    assert a.post("/api/filing/recommend", json={"text": "x"}).status_code == 401
+    assert a.post("/api/filing/decision", json={"proposal_id": "x", "action": "approve"}).status_code == 401
+    assert a.get("/api/audit").status_code == 401 and a.get("/api/me").status_code == 401
+    assert a.get("/api/users").status_code == 404                                # account list no longer public
+
+
+def test_bad_logins_rejected_identically(env):
+    c, a_log, _ = env; a = c.anon()
+    r1 = a.post("/api/login", json={"staff_id": "CAVT-1001", "password": "wrong"})
+    r2 = a.post("/api/login", json={"staff_id": "NOBODY", "password": "demo-staff"})
+    assert (r1.status_code, r1.text) == (r2.status_code, r2.text) == (401, r1.text)
+    assert a.get("/api/me").status_code == 401
+    assert "password" not in a_log.read_text(encoding="utf-8")
+
+
+def test_role_cannot_be_chosen_by_the_browser(env):
+    c, *_ = env; a = c.anon()
+    assert a.post("/api/login", json={"staff_id": "CAVT-1001", "password": "demo-staff"}).status_code == 200
+    me = a.get("/api/me").json(); assert me["name"] == "General staff" and "reviewer" not in me["roles"]
+    # extra fields / query params naming another account are ignored
+    a.get("/api/search", params={"q": "salary", "user": "hr"})
+    assert a.post("/api/ask", json={"q": "salary adjustments 2026", "user": "hr"}).json()["found"] is False
+    assert a.get("/api/doc/SHR-HR-R01", params={"user": "hr"}).status_code == 404
+    assert a.get("/api/audit", params={"user": "reviewer"}).status_code == 403
+    a.cookies.set("cavt_session", "forged-or-guessed"); assert a.get("/api/me").status_code == 401
+
+
+def test_logout_ends_session(env):
+    c, *_ = env; a = c.anon()
+    a.post("/api/login", json={"staff_id": "cavt-1004", "password": "demo-reviewer"})     # ID is case-insensitive
+    tok = a.cookies.get("cavt_session"); assert a.get("/api/me").status_code == 200
+    a.post("/api/logout"); a.cookies.set("cavt_session", tok)
+    assert a.get("/api/me").status_code == 401                                   # old token dead server-side
 
 
 # ---- T4 filing + T5 safe actions

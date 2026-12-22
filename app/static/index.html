@@ -2,19 +2,43 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CAVT AI Documentation Officer (prototype)</title>
 <style>
- body{font:15px system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#222}
- h1{font-size:20px;margin:0 0 4px} .sub{color:#666;font-size:13px;margin-bottom:12px}
- .bar{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap} input,select,button,textarea{font:inherit;padding:8px;border:1px solid #bbb;border-radius:6px}
- input[type=text]{flex:1;min-width:200px} button{background:#0b5cad;color:#fff;border:0;cursor:pointer} button.sec{background:#eee;color:#222;border:1px solid #bbb}
- .ans{white-space:pre-wrap;background:#f6f8fa;border-radius:8px;padding:12px;margin:10px 0;line-height:1.5}
- .cite{border:1px solid #ddd;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px} .warn{color:#b00020;font-weight:600}
- .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:#e6eefb} .approved{background:#dff5e1}.superseded{background:#eee}.draft{background:#fff1cc}
- pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;padding:8px;border-radius:6px} fieldset{border:1px solid #ddd;border-radius:8px;margin-top:18px}
- .ex button{background:#eef3fa;color:#0b5cad;border:1px solid #c8d8ee;font-size:13px;padding:4px 8px}
+ :root{--ink:#1f2933;--mute:#616e7c;--line:#d9dee3;--bg:#f5f6f8;--card:#fff;--accent:#1d4e5f;--accent2:#e8f0f3}
+ *{box-sizing:border-box}
+ body{font:15px system-ui,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+ main{max-width:900px;margin:0 auto;padding:16px}
+ header{background:var(--card);border-bottom:1px solid var(--line)}
+ header .in{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+ h1{font-size:18px;margin:0} .sub{color:var(--mute);font-size:13px}
+ .bar{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}
+ input,select,button,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+ input[type=text],input[type=password]{flex:1;min-width:200px}
+ button{background:var(--accent);color:#fff;border:0;cursor:pointer} button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+ .ans{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;line-height:1.5}
+ .cite{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px} .warn{color:#9b1c1c;font-weight:600}
+ .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:var(--accent2)} .approved{background:#e3f1e6}.superseded{background:#eceef0}.draft{background:#fbf0d4}
+ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);padding:8px;border-radius:6px} fieldset{border:1px solid var(--line);background:var(--card);border-radius:8px;margin-top:18px}
+ .ex button{background:var(--accent2);color:var(--accent);border:1px solid var(--line);font-size:13px;padding:4px 8px}
+ #login{max-width:380px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
+ #login input{width:100%;margin:6px 0 12px} #login button{width:100%} .err{color:#9b1c1c;min-height:1.2em;font-size:13px}
+ details{margin-top:14px;font-size:13px;color:var(--mute)} td{padding:2px 8px 2px 0} .who{font-size:13px}
 </style></head><body>
-<h1>CAVT AI Documentation Officer</h1>
-<div class="sub">Prototype on SYNTHETIC data only. Every answer cites its sources; restricted records are removed before searching.</div>
-<div class="bar"><label>Acting as: <select id="user"></select></label><span class="sub" id="ms"></span></div>
+<div id="login" hidden>
+ <h1>CAVT AI Documentation Officer</h1><div class="sub">Sign in with your staff ID. Prototype: dummy accounts, synthetic data.</div>
+ <form id="lf" style="margin-top:16px"><label>Staff ID<input id="sid" autocomplete="username" autofocus></label>
+ <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+ <div class="err" id="lerr"></div><button type="submit">Sign in</button></form>
+ <details><summary>Demo accounts (prototype only)</summary><table>
+ <tr><td>CAVT-1000</td><td>Guest (public only)</td><td>demo-guest</td></tr>
+ <tr><td>CAVT-1001</td><td>General staff</td><td>demo-staff</td></tr>
+ <tr><td>CAVT-1002</td><td>Procurement officer</td><td>demo-procurement</td></tr>
+ <tr><td>CAVT-1003</td><td>HR manager</td><td>demo-hr</td></tr>
+ <tr><td>CAVT-1004</td><td>Documentation reviewer</td><td>demo-reviewer</td></tr></table></details>
+</div>
+<div id="app" hidden>
+<header><div class="in"><div><h1>CAVT AI Documentation Officer</h1><div class="sub">Prototype on SYNTHETIC data only. Every answer cites its sources; restricted records are removed before searching.</div></div>
+ <div class="who"><b id="who"></b> <span class="sub" id="roles"></span> <button class="sec" onclick="logout()">Sign out</button></div></div></header>
+<main>
+<div class="bar"><span class="sub" id="ms"></span></div>
 <div class="bar ex" id="ex"></div>
 <div class="bar"><input type="text" id="q" dir="auto" placeholder="Ask in Arabic or English..."><button onclick="ask()">Ask</button></div>
 <div id="out"></div>
@@ -23,27 +47,34 @@
  <textarea id="ftext" dir="auto" rows="3" style="width:100%">Quarterly training report. Attendance 91%, completion 88% for the welding program.</textarea>
  <div id="prop"></div></fieldset>
 <fieldset><legend>Audit log (reviewer only)</legend><button class="sec" onclick="aud()">Show last entries</button><pre id="audit"></pre></fieldset>
+</main></div>
 <script>
 const $=id=>document.getElementById(id);
 const EX=["Find the latest approved procurement procedure","ما هي أحدث إجراءات المشتريات المعتمدة؟","What was agreed with Partner X?","Which correspondence items need follow-up?","What are the salary adjustments for 2026?","What is the cafeteria menu on Friday?"];
 $('ex').innerHTML=EX.map((e,i)=>`<button onclick="$('q').value=EX[${i}];ask()" dir="auto">${e}</button>`).join('');
-fetch('/api/users').then(r=>r.json()).then(u=>{$('user').innerHTML=Object.entries(u).map(([k,v])=>`<option value="${k}">${v.name} (${k})</option>`).join('');$('user').value='staff'});
+const J={'Content-Type':'application/json'};
+function show(me){$('login').hidden=!!me;$('app').hidden=!me;if(me){$('who').textContent=me.name+' ('+me.staff_id+')';$('roles').textContent='roles: '+me.roles.join(', ');$('out').innerHTML='';$('prop').innerHTML='';$('audit').textContent=''}else $('sid').focus()}
+async function api(url,opt){const r=await fetch(url,opt);if(r.status===401&&url!=='/api/login'){show(null);throw new Error('signed out')}return r}
+fetch('/api/me').then(r=>r.ok?r.json():null).then(show);
+$('lf').addEventListener('submit',async e=>{e.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:J,body:JSON.stringify({staff_id:$('sid').value,password:$('pw').value})});
+ if(r.ok){$('pw').value='';$('lerr').textContent='';show(await r.json())}else $('lerr').textContent='Wrong staff ID or password.'});
+async function logout(){await fetch('/api/logout',{method:'POST'});show(null)}
 const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 async function ask(){const q=$('q').value.trim();if(!q)return;
- const r=await (await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('user').value,q})})).json();
+ const r=await (await api('/api/ask',{method:'POST',headers:J,body:JSON.stringify({q})})).json();
  $('ms').textContent=r.ms+' ms';
  let h=`<div class="ans" dir="auto">${md(r.answer)}</div>`;
  h+=r.citations.map(c=>`<div class="cite" dir="auto">[${c.n}] <b>${esc(c.title)}</b> <span class="tag ${c.status}">${c.status}</span> v${c.version} · ${c.date} · ${c.source} · <code>${esc(c.path)}</code>
-  <a href="/api/doc/${c.id}?user=${$('user').value}" target="_blank">open source</a>${c.warning?`<div class="warn">${esc(c.warning)}</div>`:''}<div>${esc(c.snippet)}</div></div>`).join('');
+  <a href="/api/doc/${c.id}" target="_blank">open source</a>${c.warning?`<div class="warn">${esc(c.warning)}</div>`:''}<div>${esc(c.snippet)}</div></div>`).join('');
  $('out').innerHTML=h}
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
-async function rec(){const r=await fetch('/api/filing/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('user').value,title:$('ftitle').value,text:$('ftext').value})});
+async function rec(){const r=await api('/api/filing/recommend',{method:'POST',headers:J,body:JSON.stringify({title:$('ftitle').value,text:$('ftext').value})});
  if(!r.ok){$('prop').innerHTML='<div class="warn">'+esc((await r.json()).detail)+'</div>';return}
  const p=await r.json();window.P=p;
  $('prop').innerHTML=`<div class="ans">Category: <b>${esc(p.category_name.en)}</b> (${esc(p.category_name.ar)})\nOwner: ${esc(p.owner_dept.en)}\nFolder: ${esc(p.folder)}\nTags: ${p.tags.join(', ')}\nConfidence: ${p.confidence}\nBasis: ${esc(p.basis)}\nStatus: <b>${p.status}</b> - nothing is recorded until a reviewer decides.</div>
  <div class="bar"><button onclick="dec('approve')">Approve</button><select id="oc">${(p.alternatives||[]).map(a=>`<option value="${a.category}">${esc(a.name)}</option>`).join('')}</select><button class="sec" onclick="dec('override')">Override with selected</button><button class="sec" onclick="dec('reject')">Reject</button></div><div id="dres"></div>`}
-async function dec(action){const r=await fetch('/api/filing/decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('user').value,proposal_id:P.proposal_id,action,override_category:($('oc')||{}).value||''})});
+async function dec(action){const r=await api('/api/filing/decision',{method:'POST',headers:J,body:JSON.stringify({proposal_id:P.proposal_id,action,override_category:($('oc')||{}).value||''})});
  $('dres').innerHTML='<pre>'+esc(JSON.stringify(await r.json(),null,1))+'</pre>'}
-async function aud(){const r=await fetch('/api/audit?user='+$('user').value);$('audit').textContent=r.ok?(await r.json()).map(x=>JSON.stringify(x)).join('\n'):'403: reviewer role required'}
+async function aud(){const r=await api('/api/audit');$('audit').textContent=r.ok?(await r.json()).map(x=>JSON.stringify(x)).join('\n'):'403: reviewer role required'}
 </script></body></html>
