@@ -293,7 +293,7 @@ with open(DATA / "manifest.csv", "w", newline="", encoding="utf-8") as f:
 
 # ---------------------------------------------------------------- users and filing guide (OUR OWN, not CAVT's official guide)
 users = {
-    "guest": {"name": "Guest (public records only)", "roles": ["public"]},
+    "guest": {"name": "Guest", "roles": ["public"]},
     "staff": {"name": "General staff", "roles": ["public", "internal"]},
     "procurement": {"name": "Procurement officer", "roles": ["public", "internal", "procurement"]},
     "hr": {"name": "HR manager", "roles": ["public", "internal", "hr"]},

@@ -1,6 +1,6 @@
 {
  "guest": {
-  "name": "Guest (public records only)",
+  "name": "Guest",
   "roles": [
    "public"
   ],

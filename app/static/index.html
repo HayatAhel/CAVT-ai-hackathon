@@ -122,7 +122,7 @@ async function api(url,opt){const r=await fetch(url,opt);if(r.status===401&&url!
 /* ---- sign in / out and the profile menu */
 function show(me){ME=me;$('login').hidden=!!me;$('app').hidden=!me;$('menu').hidden=true;
  if(!me){$('sid').focus();return}
- $('avatar').textContent=me.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+ $('avatar').textContent=me.name.split(' ').filter(w=>/^\p{L}/u.test(w)).map(w=>w[0]).slice(0,2).join('').toUpperCase();
  $('m-name').textContent=me.name;$('m-id').textContent='Staff ID '+me.staff_id;$('m-title').textContent=me.title;$('m-what').textContent=me.what;
  $('m-roles').innerHTML=me.roles.map(r=>`<span class="tag">${esc(r)}</span>`).join('');
  const tabs=[['ask','Ask',1],['records','Records',1],['file','File a document',me.can.suggest_filing],['review','Review',me.can.review_filing],['audit','Audit log',me.can.read_audit]].filter(t=>t[2]);
