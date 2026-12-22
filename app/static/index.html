@@ -4,87 +4,192 @@
 <style>
  :root{--ink:#3a1417;--mute:#7a3438;--line:#ecd3d5;--bg:#fbfaf7;--card:#fff;--accent:#ab131c;--accent2:#f9ebeb;--deep:#5c1015}
  *{box-sizing:border-box}
- body{font:15px system-ui,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
- main{max-width:900px;margin:0 auto;padding:16px}
- header{background:var(--deep);color:#fff;border-bottom:4px solid var(--accent)}
- header .sub{color:#e8b3b6} header button.sec{background:transparent;color:#fff;border-color:#d9898e}
- header .in{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
- h1{font-size:18px;margin:0} .sub{color:var(--mute);font-size:13px}
- .bar{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}
- input,select,button,textarea{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
- input[type=text],input[type=password]{flex:1;min-width:200px}
- button{background:var(--accent);color:#fff;border:0;cursor:pointer;min-height:40px;font-weight:600} button:hover{background:var(--deep)} button:disabled{opacity:.6;cursor:wait}
- :focus-visible{outline:3px solid #d9898e;outline-offset:2px} button.sec{background:#fff;color:var(--deep);border:1px solid #d9898e;font-weight:500}
- .ans{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;line-height:1.5}
- .cite{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px} .warn{color:#7e0e15;background:#fdf1d8;border-radius:4px;padding:2px 6px;font-weight:600;margin:4px 0}
- .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:var(--accent2)} .approved{background:#dcefe0;color:#1d5c2e}.superseded{background:#eceef0}.draft{background:#fbf0d4}
- pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);padding:8px;border-radius:6px} fieldset{border:1px solid var(--line);background:var(--card);border-radius:8px;margin-top:18px}
- .ex button{background:var(--accent2);color:var(--deep);min-height:34px;font-weight:500;border:1px solid var(--line);font-size:13px;padding:4px 8px}
- #login{max-width:400px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:10px;padding:24px;box-shadow:0 2px 10px #5c10151a}
- .about{background:var(--accent2);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:4px 0 8px} .about ul{margin:4px 0 0;padding-left:18px} .item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
- .empty{color:var(--mute);padding:14px;border:1px dashed #d9898e;border-radius:8px;margin:10px 0}
- @media(max-width:600px){main{padding:10px} .cite code{word-break:break-all}}
- #login input{width:100%;margin:6px 0 12px} #login button{width:100%} .err{color:#7e0e15;min-height:1.2em;font-size:13px}
- details{margin-top:14px;font-size:13px;color:var(--mute)} td{padding:2px 8px 2px 0} .who{font-size:13px}
+ body{font:16px/1.55 system-ui,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+ main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+ h1{font-size:22px;margin:0} h2{font-size:20px;margin:0 0 4px} h3{font-size:16px;margin:18px 0 6px}
+ .sub{color:var(--mute);font-size:14px} .lead{color:var(--mute);margin:0 0 14px}
+ /* top bar */
+ nav{background:var(--deep);color:#fff;border-bottom:4px solid var(--accent);position:sticky;top:0;z-index:5}
+ nav .in{max-width:1000px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:56px}
+ .brand{font-weight:700;font-size:17px;margin-right:18px;white-space:nowrap}
+ .tabs{display:flex;gap:2px;flex:1;overflow-x:auto}
+ .tab{background:transparent;color:#f4d9da;border:0;border-radius:6px 6px 0 0;padding:16px 14px 14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+ .tab:hover{color:#fff;background:#ffffff14} .tab.on{color:#fff;border-bottom-color:#fff}
+ .badge{background:#fff;color:var(--accent);border-radius:10px;font-size:12px;padding:0 7px;margin-left:6px}
+ .profile{position:relative} #avatar{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--deep);font-weight:700;border:2px solid #d9898e;cursor:pointer;padding:0}
+ #menu{position:absolute;right:0;top:50px;width:320px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #5c101533;padding:16px}
+ #menu .nm{font-weight:700;font-size:17px} #menu hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+ /* controls */
+ input,select,button,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+ button{background:var(--accent);color:#fff;border:0;cursor:pointer;min-height:42px;font-weight:600} button:hover{background:var(--deep)} button:disabled{opacity:.6;cursor:wait}
+ button.sec{background:#fff;color:var(--deep);border:1px solid #d9898e;font-weight:500} button.sec:hover{background:var(--accent2)}
+ :focus-visible{outline:3px solid #d9898e;outline-offset:2px}
+ .bar{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center} .bar input[type=text]{flex:1;min-width:220px}
+ #ftitle,#ftext{width:100%;display:block}
+ label{display:block;font-weight:600;margin:12px 0 4px} label input,label textarea{width:100%;font-weight:400}
+ .chips button{background:var(--accent2);color:var(--deep);border:1px solid var(--line);font-weight:500;min-height:38px;font-size:15px}
+ .chips button.sec{background:#fff}
+ /* cards */
+ .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+ .ans{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;line-height:1.6}
+ .cite{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:14px}
+ .warn{color:#7e0e15;background:#fdf1d8;border-radius:4px;padding:3px 8px;font-weight:600;margin:4px 0;display:inline-block}
+ .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--accent2);margin-right:4px}
+ .approved{background:#dcefe0;color:#1d5c2e}.superseded{background:#eceef0}.draft{background:#fbf0d4}.restricted{background:#5c1015;color:#fff}
+ .empty{color:var(--mute);padding:16px;border:1px dashed #d9898e;border-radius:8px;margin:10px 0}
+ .help{background:var(--accent2);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:10px 0 14px}
+ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);padding:12px;border-radius:8px;font-size:14px}
+ table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)} th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:var(--accent2)}
+ /* login */
+ #login{max-width:420px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:10px;padding:26px;box-shadow:0 2px 10px #5c10151a}
+ #login input{width:100%;margin:6px 0 12px;font-weight:400} #login button{width:100%} .err{color:#7e0e15;min-height:1.3em;font-size:14px}
+ details{margin-top:14px;font-size:14px;color:var(--mute)} td.n{white-space:nowrap}
+ @media(max-width:700px){.brand{display:none} #menu{width:270px} main{padding:12px 10px}}
 </style></head><body>
+
 <div id="login" hidden>
  <h1>CAVT AI Documentation Officer</h1><div class="sub">Sign in with your staff ID. Prototype: dummy accounts, synthetic data.</div>
  <form id="lf" style="margin-top:16px"><label>Staff ID<input id="sid" autocomplete="username" autofocus></label>
  <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
  <div class="err" id="lerr"></div><button type="submit">Sign in</button></form>
  <details><summary>Demo accounts (prototype only)</summary><table>
- <tr><td>CAVT-1000</td><td>Guest (public only)</td><td>demo-guest</td></tr>
- <tr><td>CAVT-1001</td><td>General staff</td><td>demo-staff</td></tr>
- <tr><td>CAVT-1002</td><td>Procurement officer</td><td>demo-procurement</td></tr>
- <tr><td>CAVT-1003</td><td>HR manager</td><td>demo-hr</td></tr>
- <tr><td>CAVT-1004</td><td>Documentation reviewer</td><td>demo-reviewer</td></tr></table></details>
+ <tr><td class="n">CAVT-1000</td><td>Guest</td><td class="n">demo-guest</td></tr>
+ <tr><td class="n">CAVT-1001</td><td>General staff</td><td class="n">demo-staff</td></tr>
+ <tr><td class="n">CAVT-1002</td><td>Procurement officer</td><td class="n">demo-procurement</td></tr>
+ <tr><td class="n">CAVT-1003</td><td>HR manager</td><td class="n">demo-hr</td></tr>
+ <tr><td class="n">CAVT-1004</td><td>Documentation reviewer</td><td class="n">demo-reviewer</td></tr></table></details>
 </div>
+
 <div id="app" hidden>
-<header><div class="in"><div><h1>CAVT AI Documentation Officer</h1><div class="sub">Prototype on SYNTHETIC data only. Every answer cites its sources; restricted records are removed before searching.</div></div>
- <div class="who"><b id="who"></b> <span class="sub" id="roles"></span> <button class="sec" onclick="logout()">Sign out</button></div></div></header>
+<nav><div class="in">
+ <span class="brand">CAVT Documentation Officer</span>
+ <div class="tabs" id="tabs"></div>
+ <div class="profile"><button id="avatar" onclick="toggleMenu(event)" aria-label="Profile"></button>
+  <div id="menu" hidden>
+   <div class="nm" id="m-name"></div><div class="sub" id="m-id"></div><hr>
+   <b id="m-title"></b><div class="sub" id="m-what" style="margin-top:4px"></div>
+   <div style="margin-top:8px" id="m-roles"></div><hr>
+   <button class="sec" style="width:100%" onclick="logout()">Sign out</button>
+  </div></div>
+</div></nav>
 <main>
-<div class="about" id="about"></div>
-<div class="bar"><span class="sub" id="ms"></span></div>
-<div class="bar ex" id="ex"></div>
-<div class="bar"><input type="text" id="q" dir="auto" placeholder="Ask in Arabic or English..."><button onclick="ask()">Ask</button></div>
-<div id="out"></div>
-<fieldset id="filebox" hidden><legend>Filing suggestions (a reviewer approves)</legend>
- <div class="bar"><input type="text" id="ftitle" dir="auto" value="Training report: Welding program Q4 2026"><button class="sec" onclick="rec()">Suggest filing</button></div>
- <textarea id="ftext" dir="auto" rows="3" style="width:100%">Quarterly training report. Attendance 91%, completion 88% for the welding program.</textarea>
- <div id="prop"></div>
- <h3 style="font-size:15px;margin:16px 0 0" id="qtitle"></h3><div id="queue"></div></fieldset>
-<fieldset id="auditbox" hidden><legend>Audit log (reviewers only)</legend><button class="sec" onclick="aud()">Show last entries</button><pre id="audit"></pre></fieldset>
+ <section id="p-ask">
+  <h2>Ask a question</h2><p class="lead">Ask in Arabic or English. Answers come only from records you are allowed to open, and every answer shows its sources. <span id="exhint">Tap an example to fill the box, then press Ask.</span></p>
+  <div class="bar chips" id="ex"></div>
+  <div class="bar"><input type="text" id="q" dir="auto" placeholder="Type your question..."><button id="askbtn" onclick="ask()">Ask</button></div>
+  <div class="sub" id="ms"></div><div id="out"></div>
+ </section>
+
+ <section id="p-records" hidden>
+  <h2>Records</h2><p class="lead">The records your account is allowed to open. Anything you cannot open is not listed.</p>
+  <div class="bar"><input type="text" id="rq" dir="auto" placeholder="Filter by title or ID..."><select id="rsrc"><option value="">All sources</option><option value="DIWAN">DIWAN (correspondence)</option><option value="SHARED">Shared folders</option></select><button class="sec" onclick="loadRecs()">Search</button></div>
+  <div class="sub" id="rcount"></div><div id="rlist"></div>
+  <div id="rview" class="card" hidden><div class="bar"><b id="rvt"></b><button class="sec" onclick="$('rview').hidden=true">Close</button></div><pre id="rvb"></pre></div>
+ </section>
+
+ <section id="p-file" hidden>
+  <h2>File a document</h2>
+  <div class="help">Use this when you have a <b>new document</b> and are not sure where it belongs. Upload it, or enter its title and a short description. The assistant suggests a category and folder, and sends the suggestion to a documentation reviewer. <b>Nothing is filed until a reviewer approves it.</b></div>
+  <label for="ftitle">Document title</label><input type="text" id="ftitle" dir="auto" placeholder="e.g. Welding program report, Q4 2026">
+  <label for="ftext">What is it about? (a few sentences or the first lines of the document)</label><textarea id="ftext" dir="auto" rows="4" placeholder="e.g. Quarterly report on trainee attendance and completion."></textarea>
+  <label for="ffile">Upload the document (optional)</label><input type="file" id="ffile" accept=".pdf,.docx,.txt" style="width:100%">
+  <div class="sub">PDF, Word (.docx) or text, up to 5 MB. The app reads the text to suggest a folder. <b>Upload dummy documents only</b>: this prototype is for synthetic data. Uploads are kept in a separate area; only you and the reviewer can open them, and the real records are never changed.</div>
+  <div class="bar"><button onclick="rec()">Suggest where to file it</button><button class="sec" onclick="sample()">Fill in a sample</button></div>
+  <div id="prop"></div>
+  <h3 id="qtitle">Your suggestions</h3><div id="queue"></div>
+ </section>
+
+ <section id="p-review" hidden>
+  <h2>Review filing suggestions</h2>
+  <div class="help">Staff suggest where new documents should be filed. For each one, approve the suggestion, choose a different category, or reject it. In this prototype an approval only writes a simulated entry to a log; no real file is moved.</div>
+  <div id="rqueue"></div>
+ </section>
+
+ <section id="p-audit" hidden>
+  <h2>Audit log</h2><p class="lead">Who searched, opened or decided what, most recent last. Attempts to reach records the person was not allowed to see are logged here but never shown to that person.</p>
+  <button class="sec" onclick="aud()">Refresh</button><div id="audit" style="margin-top:10px"></div>
+ </section>
 </main></div>
+
 <script>
 const $=id=>document.getElementById(id);
-let EX=[];
-function renderEx(me){EX=me.examples;$('ex').innerHTML=EX.map((e,i)=>`<button class="${e.denied_demo?'sec':''}" onclick="$('q').value=EX[${i}].q;ask()" dir="auto">${esc(e.label||e.q)}</button>`).join('')}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 const J={'Content-Type':'application/json'};
-function show(me){$('login').hidden=!!me;$('app').hidden=!me;if(me){window.ME=me;$('auditbox').hidden=!me.can.read_audit;$('filebox').hidden=!me.can.suggest_filing;$('about').innerHTML='<b>What you can do here</b><ul>'+me.about.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';$('qtitle').textContent=me.can.review_filing?'Waiting for your review':'Your suggestions';$('queue').innerHTML='';if(me.can.suggest_filing)loadQ();renderEx(me);$('who').textContent=me.name+' ('+me.staff_id+')';$('roles').textContent='roles: '+me.roles.join(', ');$('out').innerHTML='';$('prop').innerHTML='';$('audit').textContent=''}else $('sid').focus()}
+let ME=null,EX=[],CATS=[],TAB='ask';
 async function api(url,opt){const r=await fetch(url,opt);if(r.status===401&&url!=='/api/login'){show(null);throw new Error('signed out')}return r}
+
+/* ---- sign in / out and the profile menu */
+function show(me){ME=me;$('login').hidden=!!me;$('app').hidden=!me;$('menu').hidden=true;
+ if(!me){$('sid').focus();return}
+ $('avatar').textContent=me.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+ $('m-name').textContent=me.name;$('m-id').textContent='Staff ID '+me.staff_id;$('m-title').textContent=me.title;$('m-what').textContent=me.what;
+ $('m-roles').innerHTML=me.roles.map(r=>`<span class="tag">${esc(r)}</span>`).join('');
+ const tabs=[['ask','Ask',1],['records','Records',1],['file','File a document',me.can.suggest_filing],['review','Review',me.can.review_filing],['audit','Audit log',me.can.read_audit]].filter(t=>t[2]);
+ $('tabs').innerHTML=tabs.map(t=>`<button class="tab" id="tab-${t[0]}" onclick="go('${t[0]}')">${t[1]}${t[0]==='review'?'<span class="badge" id="rbadge" hidden></span>':''}</button>`).join('');
+ EX=me.examples;$('ex').innerHTML=EX.map((e,i)=>`<button class="${e.denied_demo?'sec':''}" onclick="pick(${i})" dir="auto">${esc(e.label||e.q)}</button>`).join('');
+ $('out').innerHTML='';$('q').value='';$('prop').innerHTML='';$('audit').innerHTML='';$('rview').hidden=true;
+ $('qtitle').textContent=me.can.review_filing?'Suggestions (see the Review tab to decide)':'Your suggestions';
+ if(me.can.suggest_filing)loadQ();
+ go('ask')}
+function go(t){TAB=t;for(const x of ['ask','records','file','review','audit'])$('p-'+x).hidden=x!==t;
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.id==='tab-'+t));
+ if(t==='records')loadRecs();if(t==='review'||t==='file')loadQ();if(t==='audit')aud()}
+function toggleMenu(e){e.stopPropagation();$('menu').hidden=!$('menu').hidden}
+document.addEventListener('click',e=>{if(!$('menu').contains(e.target))$('menu').hidden=true});
 fetch('/api/me').then(r=>r.ok?r.json():null).then(show);
 $('lf').addEventListener('submit',async e=>{e.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:J,body:JSON.stringify({staff_id:$('sid').value,password:$('pw').value})});
  if(r.ok){$('pw').value='';$('lerr').textContent='';show(await r.json())}else $('lerr').textContent='Wrong staff ID or password.'});
 async function logout(){await fetch('/api/logout',{method:'POST'});show(null)}
-const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
-async function ask(){const q=$('q').value.trim();if(!q){$('out').innerHTML='<div class="empty">Type a question in Arabic or English, or tap an example above.</div>';return}
- $('out').innerHTML='<div class="empty">Searching…</div>';
- const r=await (await api('/api/ask',{method:'POST',headers:J,body:JSON.stringify({q})})).json();
+
+/* ---- Ask: examples only fill the box */
+function pick(i){$('q').value=EX[i].q;$('q').focus();$('out').innerHTML=''}
+async function ask(){const q=$('q').value.trim();
+ if(!q){$('out').innerHTML='<div class="empty">Type a question, or tap an example above, then press Ask.</div>';return}
+ $('askbtn').disabled=true;$('out').innerHTML='<div class="empty">Searching...</div>';
+ try{const r=await (await api('/api/ask',{method:'POST',headers:J,body:JSON.stringify({q})})).json();
  $('ms').textContent='Answered in '+r.ms+' ms';
  let h=`<div class="ans" dir="auto">${md(r.answer)}</div>`;
  h+=r.citations.map(c=>`<div class="cite" dir="auto">[${c.n}] <b>${esc(c.title)}</b> <span class="tag ${c.status}">${c.status}</span> v${c.version} · ${c.date} · ${c.source} · <code>${esc(c.path)}</code>
   <a href="/api/doc/${c.id}" target="_blank">open source</a>${c.warning?`<div class="warn">${esc(c.warning)}</div>`:''}<div>${esc(c.snippet)}</div></div>`).join('');
- $('out').innerHTML=h}
+ $('out').innerHTML=h}finally{$('askbtn').disabled=false}}
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
-async function rec(){const r=await api('/api/filing/recommend',{method:'POST',headers:J,body:JSON.stringify({title:$('ftitle').value,text:$('ftext').value})});
+
+/* ---- Records: only what this account may open */
+async function loadRecs(){const r=await api('/api/records?q='+encodeURIComponent($('rq').value)+'&source='+$('rsrc').value);const ds=await r.json();
+ $('rcount').textContent=ds.length+' record'+(ds.length===1?'':'s')+' you can open';
+ $('rlist').innerHTML=ds.length?ds.map(d=>`<div class="card" dir="auto"><b>${esc(d.title_en)}</b> <span class="sub">${esc(d.title_ar)}</span><br>
+  ${d.access==='restricted'?'<span class="tag restricted">Restricted</span>':''}<span class="tag ${d.status}">${d.status}</span><span class="sub">v${d.version} · ${d.date} · ${esc(d.source)} · ${esc(d.id)}</span>
+  <div class="bar"><button class="sec" onclick="openDoc('${d.id}')">Open</button></div></div>`).join(''):'<div class="empty">No records match.</div>'}
+$('rq').addEventListener('keydown',e=>{if(e.key==='Enter')loadRecs()});
+async function openDoc(id){const r=await api('/api/doc/'+id);$('rvt').textContent=id;$('rvb').textContent=r.ok?await r.text():'Not available.';$('rview').hidden=false;$('rview').scrollIntoView({behavior:'smooth'})}
+
+/* ---- File a document (suggest) and Review (decide) */
+function sample(){$('ftitle').value='Training report: Welding program Q4 2026';$('ftext').value='Quarterly training report. Attendance 91%, completion 88% for the welding program.'}
+async function rec(){const f=$('ffile').files[0];
+ if(!f&&!$('ftitle').value.trim()&&!$('ftext').value.trim()){$('prop').innerHTML='<div class="warn">Upload a file, or enter a title or a short description, or press "Fill in a sample".</div>';return}
+ let r;if(f){const fd=new FormData();fd.append('file',f);fd.append('title',$('ftitle').value);fd.append('text',$('ftext').value);r=await api('/api/filing/upload',{method:'POST',body:fd})}
+ else r=await api('/api/filing/recommend',{method:'POST',headers:J,body:JSON.stringify({title:$('ftitle').value,text:$('ftext').value})});
  if(!r.ok){$('prop').innerHTML='<div class="warn">'+esc((await r.json()).detail)+'</div>';return}
- const p=await r.json();
- $('prop').innerHTML=`<div class="ans">Suggested category: <b>${esc(p.category_name.en)}</b> (${esc(p.category_name.ar)})\nOwner: ${esc(p.owner_dept.en)}\nFolder: ${esc(p.folder)}\nConfidence: ${p.confidence}\nStatus: <b>sent for review</b>. Nothing is filed until a reviewer decides.</div>`;loadQ()}
-async function loadQ(){const r=await api('/api/filing/proposals');if(!r.ok)return;const ps=await r.json();const rv=ME.can.review_filing;
- $('queue').innerHTML=ps.length?ps.map(p=>{const pend=p.status==='PENDING_APPROVAL';return `<div class="item" dir="auto"><b>${esc(p.title)}</b> <span class="tag ${pend?'draft':'approved'}">${esc(p.status.replace('_',' ').toLowerCase())}</span><div class="sub">${esc(p.category_name.en)} → ${esc(p.folder)} · confidence ${p.confidence}${rv?' · from '+esc(p.submitted_by):''}</div>`+
-  (rv&&pend?`<div class="bar"><button onclick="dec('${p.proposal_id}','approve')">Approve (simulated filing)</button><select id="oc_${p.proposal_id}">${(p.alternatives||[]).map(a=>`<option value="${a.category}">${esc(a.name)}</option>`).join('')}</select><button class="sec" onclick="dec('${p.proposal_id}','override')">Override</button><button class="sec" onclick="dec('${p.proposal_id}','reject')">Reject</button></div>`:'')+`</div>`}).join(''):`<div class="empty">${rv?'No suggestions are waiting for review.':'You have not suggested anything yet.'}</div>`}
+ const p=await r.json();$('ffile').value='';
+ $('prop').innerHTML=p.no_suggestion?`<div class="ans"><b>No suggestion.</b> The app could not read any text in this file (it may be a scan), so it will not guess. It was sent to a reviewer, who will choose a category. Adding a title or description helps next time.</div>`:`<div class="ans">Suggested category: <b>${esc(p.category_name.en)}</b> (${esc(p.category_name.ar)})\nOwner: ${esc(p.owner_dept.en)}\nFolder: ${esc(p.folder)}\nConfidence: ${p.confidence}\n\n<b>Sent to a reviewer.</b> Nothing is filed until they decide. You can follow it below.</div>`;loadQ()}
+function item(p,review){const pend=p.status==='PENDING_APPROVAL';
+ return `<div class="card" dir="auto"><b>${esc(p.title)}</b> <span class="tag ${pend?'draft':(p.status==='REJECTED'?'superseded':'approved')}">${esc(p.status.replace('_',' ').toLowerCase())}</span>
+ <div class="sub">${p.no_suggestion?'<span class="warn">No suggestion: the file has no readable text (probably a scan). Choose a category yourself or reject.</span>':'Suggested: '+esc(p.category_name.en)+' → '+esc(p.folder)+' · confidence '+p.confidence}${review?' · from '+esc(p.submitted_by):''}</div>`+
+ (p.file?`<div class="sub">📎 ${esc(p.file.name)} (${Math.round(p.file.size/1024)||1} KB) · uploaded ${esc(p.file.uploaded_at.replace('T',' '))} · <a href="/api/filing/proposals/${p.proposal_id}/file">open uploaded file</a></div>`:'')+
+ (review&&pend?`<div class="bar">${p.no_suggestion?'':`<button onclick="dec('${p.proposal_id}','approve')">Approve suggestion</button>`}
+  <span class="sub">${p.no_suggestion?'Choose a category:':'or choose another category:'}</span><select id="oc_${p.proposal_id}">${CATS.map(c=>`<option value="${c.id}" ${c.id===p.category?'selected':''}>${esc(c.name_en)}</option>`).join('')}</select>
+  <button class="sec" onclick="dec('${p.proposal_id}','override')">File under selected</button><button class="sec" onclick="dec('${p.proposal_id}','reject')">Reject</button></div><div id="res_${p.proposal_id}"></div>`:'')+`</div>`}
+async function loadQ(){if(!ME||!ME.can.suggest_filing)return;if(!CATS.length)CATS=await (await api('/api/filing/categories')).json();const r=await api('/api/filing/proposals');if(!r.ok)return;const ps=await r.json();
+ const mine=ps;$('queue').innerHTML=mine.length?mine.map(p=>item(p,false)).join(''):'<div class="empty">Nothing suggested yet.</div>';
+ if(ME.can.review_filing){const w=ps.filter(p=>p.status==='PENDING_APPROVAL').length;const b=$('rbadge');if(b){b.hidden=!w;b.textContent=w}
+  $('rqueue').innerHTML=ps.length?ps.map(p=>item(p,true)).join(''):'<div class="empty">No suggestions yet. Sign in as a staff member, suggest a filing, then come back here.</div>'}}
 async function dec(id,action){const oc=$('oc_'+id);const r=await api('/api/filing/decision',{method:'POST',headers:J,body:JSON.stringify({proposal_id:id,action,override_category:oc?oc.value:''})});
- if(!r.ok){$('prop').innerHTML='<div class="warn">'+esc((await r.json()).detail||'Could not record the decision')+'</div>';return}loadQ()}
-async function aud(){const r=await api('/api/audit');$('audit').textContent=r.ok?(await r.json()).map(x=>JSON.stringify(x)).join('\n'):'This section is for documentation reviewers only. Sign in with a reviewer account to see it.'}
+ if(!r.ok){$('res_'+id).innerHTML='<div class="warn">'+esc((await r.json()).detail||'Could not record the decision')+'</div>';return}loadQ()}
+
+/* ---- Audit log */
+async function aud(){const r=await api('/api/audit');if(!r.ok){$('audit').innerHTML='<div class="empty">Reviewers only.</div>';return}
+ const rows=await r.json();
+ const what=x=>x.kind==='ask'||x.kind==='search'?`“${esc(x.query)}” → ${(x.returned||[]).length} shown${x.blocked_matches?`, <b>${x.blocked_matches} blocked match(es)</b>`:''}`:x.kind==='open'?`${esc(x.doc)} ${x.allowed?'opened':'<b>denied</b>'}`:x.kind==='login'?`${esc(x.staff_id)} ${x.ok?'signed in':'<b>failed sign-in</b>'}`:x.kind==='browse'?`browsed records (${x.returned})`:esc(JSON.stringify(x).slice(0,140));
+ $('audit').innerHTML='<table><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>'+rows.map(x=>`<tr><td class="n">${esc(x.ts)}</td><td>${esc(x.user||'')}</td><td>${esc(x.kind)}</td><td>${what(x)}</td></tr>`).join('')+'</table>'}
 </script></body></html>

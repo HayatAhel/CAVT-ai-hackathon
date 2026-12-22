@@ -302,7 +302,9 @@ users = {
 # DUMMY demo accounts: staff ID + password "demo-<account>". Only salted hashes are stored.
 import sys; sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.auth import hash_password
+ROLE_TEXT = {"guest": ["Guest", "A visitor with no staff access. Can only read public information such as courses, admission requirements, contact details and opening hours."], "staff": ["General staff", "A regular CAVT employee. Can search and read internal records, and suggest where a new document should be filed."], "procurement": ["Procurement officer", "The person who handles buying equipment and services for CAVT, including tenders (formal bidding for large purchases). Also opens restricted procurement records such as tender scores."], "hr": ["HR manager", "The person responsible for staff matters: leave, salaries and disciplinary cases. Also opens restricted HR records."], "reviewer": ["Documentation reviewer", "The person who checks filing suggestions and approves, changes or rejects them before anything is filed. Also reads the audit log (who searched or opened what)."]}
 for i, (k, v) in enumerate(users.items()):
+    v["title"], v["what"] = ROLE_TEXT[k]
     v["staff_id"] = f"CAVT-{1000 + i}"; v["password_hash"] = hash_password("demo-" + k)
 (DATA / "users.json").write_text(json.dumps(users, indent=1), encoding="utf-8")
 
