@@ -240,3 +240,31 @@ def test_page_is_never_cached_and_has_login_not_dropdown(env):
     c, *_ = env; r = c.anon().get("/")
     assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
     assert 'id="login"' in r.text and "Acting as" not in r.text
+
+
+# ---- role-based capabilities
+def test_guest_cannot_use_filing_on_the_server(env):
+    c, *_ = env
+    assert c.post("/api/filing/recommend", json={"user": "guest", "text": "training report"}).status_code == 403
+    assert c.get("/api/filing/proposals", params={"user": "guest"}).status_code == 403
+    me = c._c("guest").get("/api/me").json()
+    assert me["can"] == {"suggest_filing": False, "review_filing": False, "read_audit": False, "restricted": False}
+
+
+def test_reviewer_sees_waiting_suggestions_others_only_their_own(env):
+    c, *_ = env
+    pid = c.post("/api/filing/recommend", json={"user": "staff", "title": "Training report", "text": "training report attendance"}).json()["proposal_id"]
+    c.post("/api/filing/recommend", json={"user": "hr", "title": "Training report 2", "text": "training report attendance"})
+    mine = c.get("/api/filing/proposals", params={"user": "staff"}).json()
+    assert [p["proposal_id"] for p in mine] == [pid]                             # staff cannot see HR's suggestion
+    queue = c.get("/api/filing/proposals", params={"user": "reviewer"}).json()
+    assert len(queue) == 2 and {p["submitted_by_id"] for p in queue} == {"staff", "hr"}
+    assert c.post("/api/filing/decision", json={"user": "reviewer", "proposal_id": pid, "action": "approve"}).status_code == 200
+    assert c.get("/api/filing/proposals", params={"user": "staff"}).json()[0]["status"] == "APPROVED"
+
+
+def test_me_describes_what_each_role_can_do(env):
+    c, *_ = env
+    hr = c._c("hr").get("/api/me").json(); rv = c._c("reviewer").get("/api/me").json()
+    assert hr["can"]["restricted"] and not hr["can"]["review_filing"] and any("hr" in t for t in hr["about"])
+    assert rv["can"]["review_filing"] and rv["can"]["read_audit"]

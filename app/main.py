@@ -28,9 +28,27 @@ def create_app(data=DATA, audit_path=None, filing_log=None):
             raise HTTPException(401, "sign in required")
         return acct
 
+    def can_suggest(u): return "internal" in store.users[u]["roles"]       # staff and above; guests cannot
+    def is_reviewer(u): return "reviewer" in store.users[u]["roles"]
+
+    def need_filing(u):
+        if not can_suggest(u):
+            raise HTTPException(403, "your account cannot suggest filings")
+
     def profile(u):
-        v = store.users[u]
-        return {"staff_id": v["staff_id"], "name": v["name"], "roles": v["roles"]}
+        v = store.users[u]; roles = v["roles"]
+        about = ["Search and ask questions about the records your roles allow. Every answer cites its sources."]
+        if not can_suggest(u):
+            about.append("Your account sees public records only. It cannot suggest filings or read the audit log.")
+        else:
+            about.append("Suggest where a document should be filed. A reviewer must approve before anything is filed.")
+        extra = [r for r in roles if r not in ("public", "internal", "reviewer")]
+        if extra:
+            about.append("Your role also opens restricted " + ", ".join(extra) + " records. Other people do not see them, not even their titles.")
+        if is_reviewer(u):
+            about.append("As a reviewer you approve, override or reject waiting filing suggestions, and you can read the audit log.")
+        return {"staff_id": v["staff_id"], "name": v["name"], "roles": roles, "about": about,
+                "can": {"suggest_filing": can_suggest(u), "review_filing": is_reviewer(u), "read_audit": is_reviewer(u), "restricted": bool(extra)}}
 
     class Login(BaseModel):
         staff_id: str
@@ -96,6 +114,7 @@ def create_app(data=DATA, audit_path=None, filing_log=None):
 
     @app.post("/api/filing/recommend")
     def recommend(r: Rec, user: str = Depends(current_user)):
+        need_filing(user)
         text, title, dept, ref = r.text, r.title, "", ""
         if r.doc_id:
             d = store.get(user, r.doc_id)
@@ -104,8 +123,15 @@ def create_app(data=DATA, audit_path=None, filing_log=None):
         p = filing.recommend(text, title, dept)
         audit.log(kind="filing_recommend", user=user, doc_ref=ref, proposal=p and p["proposal_id"])
         if not p: raise HTTPException(422, "no category matched - manual filing needed")
-        p["doc_ref"] = ref
+        p.update(doc_ref=ref, title=(title or text[:60]).strip(), submitted_by=store.users[user]["name"], submitted_by_id=user)
         return p
+
+    @app.get("/api/filing/proposals")
+    def proposals(user: str = Depends(current_user)):
+        """Reviewers see everything waiting; other staff see only their own suggestions."""
+        need_filing(user)
+        ps = [p for p in filing.proposals.values() if is_reviewer(user) or p.get("submitted_by_id") == user]
+        return sorted(ps, key=lambda p: p["status"] != "PENDING_APPROVAL")
 
     class Dec(BaseModel):
         proposal_id: str

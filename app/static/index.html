@@ -21,6 +21,7 @@
  pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);padding:8px;border-radius:6px} fieldset{border:1px solid var(--line);background:var(--card);border-radius:8px;margin-top:18px}
  .ex button{background:var(--accent2);color:var(--deep);min-height:34px;font-weight:500;border:1px solid var(--line);font-size:13px;padding:4px 8px}
  #login{max-width:400px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:10px;padding:24px;box-shadow:0 2px 10px #5c10151a}
+ .about{background:var(--accent2);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:4px 0 8px} .about ul{margin:4px 0 0;padding-left:18px} .item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
  .empty{color:var(--mute);padding:14px;border:1px dashed #d9898e;border-radius:8px;margin:10px 0}
  @media(max-width:600px){main{padding:10px} .cite code{word-break:break-all}}
  #login input{width:100%;margin:6px 0 12px} #login button{width:100%} .err{color:#7e0e15;min-height:1.2em;font-size:13px}
@@ -42,22 +43,27 @@
 <header><div class="in"><div><h1>CAVT AI Documentation Officer</h1><div class="sub">Prototype on SYNTHETIC data only. Every answer cites its sources; restricted records are removed before searching.</div></div>
  <div class="who"><b id="who"></b> <span class="sub" id="roles"></span> <button class="sec" onclick="logout()">Sign out</button></div></div></header>
 <main>
+<div class="about" id="about"></div>
 <div class="bar"><span class="sub" id="ms"></span></div>
 <div class="bar ex" id="ex"></div>
 <div class="bar"><input type="text" id="q" dir="auto" placeholder="Ask in Arabic or English..."><button onclick="ask()">Ask</button></div>
 <div id="out"></div>
-<fieldset><legend>Filing recommendation (needs human approval)</legend>
- <div class="bar"><input type="text" id="ftitle" dir="auto" value="Training report: Welding program Q4 2026"><button class="sec" onclick="rec()">Recommend</button></div>
+<fieldset id="filebox" hidden><legend>Filing suggestions (a reviewer approves)</legend>
+ <div class="bar"><input type="text" id="ftitle" dir="auto" value="Training report: Welding program Q4 2026"><button class="sec" onclick="rec()">Suggest filing</button></div>
  <textarea id="ftext" dir="auto" rows="3" style="width:100%">Quarterly training report. Attendance 91%, completion 88% for the welding program.</textarea>
- <div id="prop"></div></fieldset>
+ <div id="prop"></div>
+ <h3 style="font-size:15px;margin:16px 0 0" id="qtitle"></h3><div id="queue"></div></fieldset>
 <fieldset id="auditbox" hidden><legend>Audit log (reviewers only)</legend><button class="sec" onclick="aud()">Show last entries</button><pre id="audit"></pre></fieldset>
 </main></div>
 <script>
 const $=id=>document.getElementById(id);
-const EX=["Find the latest approved procurement procedure","ما هي أحدث إجراءات المشتريات المعتمدة؟","What was agreed with Partner X?","Which correspondence items need follow-up?","What are the salary adjustments for 2026?","What is the cafeteria menu on Friday?"];
-$('ex').innerHTML=EX.map((e,i)=>`<button onclick="$('q').value=EX[${i}];ask()" dir="auto">${e}</button>`).join('');
+const EXALL=["Find the latest approved procurement procedure","ما هي أحدث إجراءات المشتريات المعتمدة؟","What was agreed with Partner X?","Which correspondence items need follow-up?","What is the cafeteria menu on Friday?"];
+const EXHR=["What are the salary adjustments for 2026?"],EXPRC=["Which tender evaluation is in progress?"];
+let EX=[];
+function renderEx(me){EX=[...EXALL];if(me.roles.includes('hr'))EX.push(...EXHR);if(me.roles.includes('procurement'))EX.push(...EXPRC);
+ $('ex').innerHTML=EX.map((e,i)=>`<button onclick="$('q').value=EX[${i}];ask()" dir="auto">${e}</button>`).join('')+(me.roles.includes('hr')?'':`<button class="sec" onclick="$('q').value='What are the salary adjustments for 2026?';ask()">Demo: restricted HR question (should be denied)</button>`)}
 const J={'Content-Type':'application/json'};
-function show(me){$('login').hidden=!!me;$('app').hidden=!me;if(me){window.ME=me;$('auditbox').hidden=!me.roles.includes('reviewer');$('who').textContent=me.name+' ('+me.staff_id+')';$('roles').textContent='roles: '+me.roles.join(', ');$('out').innerHTML='';$('prop').innerHTML='';$('audit').textContent=''}else $('sid').focus()}
+function show(me){$('login').hidden=!!me;$('app').hidden=!me;if(me){window.ME=me;$('auditbox').hidden=!me.can.read_audit;$('filebox').hidden=!me.can.suggest_filing;$('about').innerHTML='<b>What you can do here</b><ul>'+me.about.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';$('qtitle').textContent=me.can.review_filing?'Waiting for your review':'Your suggestions';$('queue').innerHTML='';if(me.can.suggest_filing)loadQ();renderEx(me);$('who').textContent=me.name+' ('+me.staff_id+')';$('roles').textContent='roles: '+me.roles.join(', ');$('out').innerHTML='';$('prop').innerHTML='';$('audit').textContent=''}else $('sid').focus()}
 async function api(url,opt){const r=await fetch(url,opt);if(r.status===401&&url!=='/api/login'){show(null);throw new Error('signed out')}return r}
 fetch('/api/me').then(r=>r.ok?r.json():null).then(show);
 $('lf').addEventListener('submit',async e=>{e.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:J,body:JSON.stringify({staff_id:$('sid').value,password:$('pw').value})});
@@ -76,10 +82,12 @@ async function ask(){const q=$('q').value.trim();if(!q){$('out').innerHTML='<div
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
 async function rec(){const r=await api('/api/filing/recommend',{method:'POST',headers:J,body:JSON.stringify({title:$('ftitle').value,text:$('ftext').value})});
  if(!r.ok){$('prop').innerHTML='<div class="warn">'+esc((await r.json()).detail)+'</div>';return}
- const p=await r.json();window.P=p;
- $('prop').innerHTML=`<div class="ans">Category: <b>${esc(p.category_name.en)}</b> (${esc(p.category_name.ar)})\nOwner: ${esc(p.owner_dept.en)}\nFolder: ${esc(p.folder)}\nTags: ${p.tags.join(', ')}\nConfidence: ${p.confidence}\nBasis: ${esc(p.basis)}\nStatus: <b>${p.status}</b> - nothing is recorded until a reviewer decides.</div>
- ${ME.roles.includes('reviewer')?`<div class="bar"><button onclick="dec('approve')">Approve and file (simulated)</button><select id="oc">${(p.alternatives||[]).map(a=>`<option value="${a.category}">${esc(a.name)}</option>`).join('')}</select><button class="sec" onclick="dec('override')">Override with selected</button><button class="sec" onclick="dec('reject')">Reject</button></div><div id="dres"></div>`:`<div class="empty">This is a recommendation only. A documentation reviewer must approve it before anything is filed.</div>`}`}
-async function dec(action){const r=await api('/api/filing/decision',{method:'POST',headers:J,body:JSON.stringify({proposal_id:P.proposal_id,action,override_category:($('oc')||{}).value||''})});
- const j=await r.json();$('dres').innerHTML=r.ok?`<div class="ans">Done: <b>${esc(j.action)}</b>${j.category?' → '+esc(j.category):''}. Recorded for audit; the source files are untouched.</div>`:`<div class="warn">${r.status===403?'Only a documentation reviewer can approve, override or reject. Sign in with a reviewer account.':esc(j.detail||'Could not record the decision')}</div>`}
+ const p=await r.json();
+ $('prop').innerHTML=`<div class="ans">Suggested category: <b>${esc(p.category_name.en)}</b> (${esc(p.category_name.ar)})\nOwner: ${esc(p.owner_dept.en)}\nFolder: ${esc(p.folder)}\nConfidence: ${p.confidence}\nStatus: <b>sent for review</b>. Nothing is filed until a reviewer decides.</div>`;loadQ()}
+async function loadQ(){const r=await api('/api/filing/proposals');if(!r.ok)return;const ps=await r.json();const rv=ME.can.review_filing;
+ $('queue').innerHTML=ps.length?ps.map(p=>{const pend=p.status==='PENDING_APPROVAL';return `<div class="item" dir="auto"><b>${esc(p.title)}</b> <span class="tag ${pend?'draft':'approved'}">${esc(p.status.replace('_',' ').toLowerCase())}</span><div class="sub">${esc(p.category_name.en)} → ${esc(p.folder)} · confidence ${p.confidence}${rv?' · from '+esc(p.submitted_by):''}</div>`+
+  (rv&&pend?`<div class="bar"><button onclick="dec('${p.proposal_id}','approve')">Approve (simulated filing)</button><select id="oc_${p.proposal_id}">${(p.alternatives||[]).map(a=>`<option value="${a.category}">${esc(a.name)}</option>`).join('')}</select><button class="sec" onclick="dec('${p.proposal_id}','override')">Override</button><button class="sec" onclick="dec('${p.proposal_id}','reject')">Reject</button></div>`:'')+`</div>`}).join(''):`<div class="empty">${rv?'No suggestions are waiting for review.':'You have not suggested anything yet.'}</div>`}
+async function dec(id,action){const oc=$('oc_'+id);const r=await api('/api/filing/decision',{method:'POST',headers:J,body:JSON.stringify({proposal_id:id,action,override_category:oc?oc.value:''})});
+ if(!r.ok){$('prop').innerHTML='<div class="warn">'+esc((await r.json()).detail||'Could not record the decision')+'</div>';return}loadQ()}
 async function aud(){const r=await api('/api/audit');$('audit').textContent=r.ok?(await r.json()).map(x=>JSON.stringify(x)).join('\n'):'This section is for documentation reviewers only. Sign in with a reviewer account to see it.'}
 </script></body></html>
