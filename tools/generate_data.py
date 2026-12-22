@@ -240,6 +240,21 @@ while len(RECORDS) < 112:
     add(id=rid, source="SHARED", folder=f"{de.replace(' ', '_')}/Circulars", title_en=f"Circular {rid}", title_ar=f"تعميم {rid}", doc_type="circular", dept=dept,
         date=d, lang=lg, body=body, topic="circular")
 
+# ---------------------------------------------------------------- 8. PUBLIC records (what a guest may see). Added after padding so earlier records are unchanged.
+PUBLIC = [
+    ("PUB-001", "PRG", "en", "Course catalogue 2026", "كتالوج الدورات 2026", "2026-01-05",
+     "CAVT course catalogue 2026\nPrograms offered: welding, mechatronics, solar photovoltaic installation, automotive maintenance, and logistics operations.\nEach program has a theory part at the center and a practical internship with an industry partner.\nSYNTHETIC SAMPLE."),
+    ("PUB-002", "PRG", "ar", "Admission requirements", "شروط القبول", "2026-01-05",
+     "شروط القبول في برامج المركز\nيشترط أن يكون المتقدم حاصلا على شهادة الثانوية العامة أو ما يعادلها.\nيقدم الطلب عبر الموقع الإلكتروني مع صورة عن الهوية وكشف العلامات.\nيخضع المتقدم لمقابلة قصيرة قبل القبول النهائي.\nعينة وهمية."),
+    ("PUB-003", "OPS", "en", "Contact details", "معلومات الاتصال", "2026-01-05",
+     "CAVT contact details\nMain phone: +962 6 000 0000 (dummy number).\nEmail: info@example.invalid (dummy address).\nAddress: Amman, Jordan (dummy address).\nFor admission questions please use the admission desk.\nSYNTHETIC SAMPLE."),
+    ("PUB-004", "OPS", "ar", "Opening hours", "ساعات الدوام", "2026-01-05",
+     "ساعات الدوام الرسمي للمركز\nمن الأحد إلى الخميس: من الساعة الثامنة صباحا حتى الرابعة مساء.\nالجمعة والسبت عطلة رسمية.\nمكتب القبول يستقبل المراجعين حتى الثالثة مساء.\nعينة وهمية."),
+]
+for rid, dept, lg, te, ta, d, body in PUBLIC:
+    add(id=rid, source="SHARED", folder="Public_Information", title_en=te, title_ar=ta, doc_type="public", dept=dept, date=d, lang=lg,
+        access="public", body=body, topic="public")
+
 # ---------------------------------------------------------------- write files
 def write_pdf(path, text):
     from reportlab.lib.pagesizes import A4

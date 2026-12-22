@@ -57,11 +57,8 @@
 </main></div>
 <script>
 const $=id=>document.getElementById(id);
-const EXALL=["Find the latest approved procurement procedure","ما هي أحدث إجراءات المشتريات المعتمدة؟","What was agreed with Partner X?","Which correspondence items need follow-up?","What is the cafeteria menu on Friday?"];
-const EXHR=["What are the salary adjustments for 2026?"],EXPRC=["Which tender evaluation is in progress?"];
 let EX=[];
-function renderEx(me){EX=[...EXALL];if(me.roles.includes('hr'))EX.push(...EXHR);if(me.roles.includes('procurement'))EX.push(...EXPRC);
- $('ex').innerHTML=EX.map((e,i)=>`<button onclick="$('q').value=EX[${i}];ask()" dir="auto">${e}</button>`).join('')+(me.roles.includes('hr')?'':`<button class="sec" onclick="$('q').value='What are the salary adjustments for 2026?';ask()">Demo: restricted HR question (should be denied)</button>`)}
+function renderEx(me){EX=me.examples;$('ex').innerHTML=EX.map((e,i)=>`<button class="${e.denied_demo?'sec':''}" onclick="$('q').value=EX[${i}].q;ask()" dir="auto">${esc(e.label||e.q)}</button>`).join('')}
 const J={'Content-Type':'application/json'};
 function show(me){$('login').hidden=!!me;$('app').hidden=!me;if(me){window.ME=me;$('auditbox').hidden=!me.can.read_audit;$('filebox').hidden=!me.can.suggest_filing;$('about').innerHTML='<b>What you can do here</b><ul>'+me.about.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';$('qtitle').textContent=me.can.review_filing?'Waiting for your review':'Your suggestions';$('queue').innerHTML='';if(me.can.suggest_filing)loadQ();renderEx(me);$('who').textContent=me.name+' ('+me.staff_id+')';$('roles').textContent='roles: '+me.roles.join(', ');$('out').innerHTML='';$('prop').innerHTML='';$('audit').textContent=''}else $('sid').focus()}
 async function api(url,opt){const r=await fetch(url,opt);if(r.status===401&&url!=='/api/login'){show(null);throw new Error('signed out')}return r}

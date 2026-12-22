@@ -2,7 +2,7 @@
 
 ```
 pip install -r requirements.txt
-python tools/generate_data.py        # rebuilds 112 synthetic records (deterministic)
+python tools/generate_data.py        # rebuilds 116 synthetic records (4 public) (deterministic)
 python -m pytest -q -s               # all tests, includes 3-concurrent-user timing
 python -m uvicorn app.main:app --port 8000   # open http://localhost:8000
 ```

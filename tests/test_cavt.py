@@ -268,3 +268,31 @@ def test_me_describes_what_each_role_can_do(env):
     hr = c._c("hr").get("/api/me").json(); rv = c._c("reviewer").get("/api/me").json()
     assert hr["can"]["restricted"] and not hr["can"]["review_filing"] and any("hr" in t for t in hr["about"])
     assert rv["can"]["review_filing"] and rv["can"]["read_audit"]
+
+
+# ---- example questions must not be dead ends
+@pytest.mark.parametrize("user", list(USERS))
+def test_every_example_question_is_answered_for_its_role(env, user):
+    c, *_ = env
+    for e in c._c(user).get("/api/me").json()["examples"]:
+        r = ask(c, user, e["q"])
+        if e.get("denied_demo"):
+            assert r["found"] is False and r["citations"] == []
+        else:
+            assert r["found"] is True and r["citations"], (user, e["q"])
+
+
+def test_guest_sees_only_public_examples_and_records(env):
+    c, *_ = env
+    ex = c._c("guest").get("/api/me").json()["examples"]
+    assert len(ex) == 4 and not any(e.get("denied_demo") for e in ex)
+    for e in ex:
+        for cit in ask(c, "guest", e["q"])["citations"]:
+            assert cit["id"].startswith("PUB-")
+
+
+def test_restricted_match_and_nonexistent_get_the_same_reply(env):
+    c, *_ = env
+    a = ask(c, "staff", "salary adjustments 2026"); b = ask(c, "staff", "zebra migration quarterly xylophone")
+    for k in ("answer", "found", "citations", "flags", "lang"):
+        assert a[k] == b[k]

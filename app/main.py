@@ -35,11 +35,25 @@ def create_app(data=DATA, audit_path=None, filing_log=None):
         if not can_suggest(u):
             raise HTTPException(403, "your account cannot suggest filings")
 
+    PUBLIC_EX = ["What courses does CAVT offer?", "What are the contact details?", "ما هي شروط القبول؟", "ما هي ساعات الدوام؟"]
+    STAFF_EX = ["Find the latest approved procurement procedure", "ما هي أحدث إجراءات المشتريات المعتمدة؟", "What was agreed with Partner X?", "Which correspondence items need follow-up?"]
+
+    def examples(u):
+        """Suggested questions: each one is answered for the roles it is offered to (checked by a test).
+        'denied_demo' is the one deliberately unanswerable question, offered only to non-HR staff."""
+        roles = store.users[u]["roles"]; ex = [{"q": q} for q in PUBLIC_EX]
+        if "internal" in roles: ex += [{"q": q} for q in STAFF_EX]
+        if "hr" in roles: ex.append({"q": "What are the salary adjustments for 2026?"})
+        if "procurement" in roles: ex.append({"q": "Which tender evaluation scores are recorded for laboratory equipment?"})
+        if "internal" in roles and "hr" not in roles:
+            ex.append({"q": "What are the salary adjustments for 2026?", "denied_demo": True, "label": "Demo: restricted HR question (should be denied)"})
+        return ex
+
     def profile(u):
         v = store.users[u]; roles = v["roles"]
         about = ["Search and ask questions about the records your roles allow. Every answer cites its sources."]
         if not can_suggest(u):
-            about.append("Your account sees public records only. It cannot suggest filings or read the audit log.")
+            about.append("Your account sees public information only: courses, admission requirements, contact details and opening hours. It cannot suggest filings or read the audit log.")
         else:
             about.append("Suggest where a document should be filed. A reviewer must approve before anything is filed.")
         extra = [r for r in roles if r not in ("public", "internal", "reviewer")]
@@ -47,7 +61,7 @@ def create_app(data=DATA, audit_path=None, filing_log=None):
             about.append("Your role also opens restricted " + ", ".join(extra) + " records. Other people do not see them, not even their titles.")
         if is_reviewer(u):
             about.append("As a reviewer you approve, override or reject waiting filing suggestions, and you can read the audit log.")
-        return {"staff_id": v["staff_id"], "name": v["name"], "roles": roles, "about": about,
+        return {"staff_id": v["staff_id"], "name": v["name"], "roles": roles, "about": about, "examples": examples(u),
                 "can": {"suggest_filing": can_suggest(u), "review_filing": is_reviewer(u), "read_audit": is_reviewer(u), "restricted": bool(extra)}}
 
     class Login(BaseModel):

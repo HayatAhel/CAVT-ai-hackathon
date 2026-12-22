@@ -111,3 +111,7 @@ SHR-CIR-014,SHARED,shared/Human_Resources/Circulars/SHR-CIR-014.txt,Circular SHR
 SHR-CIR-015,SHARED,shared/Operations_and_Facilities/Circulars/SHR-CIR-015.txt,Circular SHR-CIR-015,تعميم SHR-CIR-015,circular,OPS,2025-04-16,approved,1.0,,,en,internal,,,,,no,,circular
 SHR-CIR-016,SHARED,shared/Training_Affairs/Circulars/SHR-CIR-016.txt,Circular SHR-CIR-016,تعميم SHR-CIR-016,circular,TRN,2025-05-17,approved,1.0,,,ar,internal,,,,,no,,circular
 SHR-CIR-017,SHARED,shared/Information_Technology/Circulars/SHR-CIR-017.txt,Circular SHR-CIR-017,تعميم SHR-CIR-017,circular,IT,2025-06-18,approved,1.0,,,en,internal,,,,,no,,circular
+PUB-001,SHARED,shared/Public_Information/PUB-001.txt,Course catalogue 2026,كتالوج الدورات 2026,public,PRG,2026-01-05,approved,1.0,,,en,public,,,,,no,,public
+PUB-002,SHARED,shared/Public_Information/PUB-002.txt,Admission requirements,شروط القبول,public,PRG,2026-01-05,approved,1.0,,,ar,public,,,,,no,,public
+PUB-003,SHARED,shared/Public_Information/PUB-003.txt,Contact details,معلومات الاتصال,public,OPS,2026-01-05,approved,1.0,,,en,public,,,,,no,,public
+PUB-004,SHARED,shared/Public_Information/PUB-004.txt,Opening hours,ساعات الدوام,public,OPS,2026-01-05,approved,1.0,,,ar,public,,,,,no,,public
