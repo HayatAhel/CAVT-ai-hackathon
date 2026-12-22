@@ -2,24 +2,28 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CAVT AI Documentation Officer (prototype)</title>
 <style>
- :root{--ink:#1f2933;--mute:#616e7c;--line:#d9dee3;--bg:#f5f6f8;--card:#fff;--accent:#1d4e5f;--accent2:#e8f0f3}
+ :root{--ink:#3a1417;--mute:#7a3438;--line:#ecd3d5;--bg:#fbfaf7;--card:#fff;--accent:#ab131c;--accent2:#f9ebeb;--deep:#5c1015}
  *{box-sizing:border-box}
  body{font:15px system-ui,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
  main{max-width:900px;margin:0 auto;padding:16px}
- header{background:var(--card);border-bottom:1px solid var(--line)}
+ header{background:var(--deep);color:#fff;border-bottom:4px solid var(--accent)}
+ header .sub{color:#e8b3b6} header button.sec{background:transparent;color:#fff;border-color:#d9898e}
  header .in{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
  h1{font-size:18px;margin:0} .sub{color:var(--mute);font-size:13px}
  .bar{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}
- input,select,button,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+ input,select,button,textarea{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
  input[type=text],input[type=password]{flex:1;min-width:200px}
- button{background:var(--accent);color:#fff;border:0;cursor:pointer} button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+ button{background:var(--accent);color:#fff;border:0;cursor:pointer;min-height:40px;font-weight:600} button:hover{background:var(--deep)} button:disabled{opacity:.6;cursor:wait}
+ :focus-visible{outline:3px solid #d9898e;outline-offset:2px} button.sec{background:#fff;color:var(--deep);border:1px solid #d9898e;font-weight:500}
  .ans{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;line-height:1.5}
- .cite{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px} .warn{color:#9b1c1c;font-weight:600}
- .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:var(--accent2)} .approved{background:#e3f1e6}.superseded{background:#eceef0}.draft{background:#fbf0d4}
+ .cite{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px} .warn{color:#7e0e15;background:#fdf1d8;border-radius:4px;padding:2px 6px;font-weight:600;margin:4px 0}
+ .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:var(--accent2)} .approved{background:#dcefe0;color:#1d5c2e}.superseded{background:#eceef0}.draft{background:#fbf0d4}
  pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);padding:8px;border-radius:6px} fieldset{border:1px solid var(--line);background:var(--card);border-radius:8px;margin-top:18px}
- .ex button{background:var(--accent2);color:var(--accent);border:1px solid var(--line);font-size:13px;padding:4px 8px}
- #login{max-width:380px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
- #login input{width:100%;margin:6px 0 12px} #login button{width:100%} .err{color:#9b1c1c;min-height:1.2em;font-size:13px}
+ .ex button{background:var(--accent2);color:var(--deep);min-height:34px;font-weight:500;border:1px solid var(--line);font-size:13px;padding:4px 8px}
+ #login{max-width:400px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:10px;padding:24px;box-shadow:0 2px 10px #5c10151a}
+ .empty{color:var(--mute);padding:14px;border:1px dashed #d9898e;border-radius:8px;margin:10px 0}
+ @media(max-width:600px){main{padding:10px} .cite code{word-break:break-all}}
+ #login input{width:100%;margin:6px 0 12px} #login button{width:100%} .err{color:#7e0e15;min-height:1.2em;font-size:13px}
  details{margin-top:14px;font-size:13px;color:var(--mute)} td{padding:2px 8px 2px 0} .who{font-size:13px}
 </style></head><body>
 <div id="login" hidden>
@@ -46,7 +50,7 @@
  <div class="bar"><input type="text" id="ftitle" dir="auto" value="Training report: Welding program Q4 2026"><button class="sec" onclick="rec()">Recommend</button></div>
  <textarea id="ftext" dir="auto" rows="3" style="width:100%">Quarterly training report. Attendance 91%, completion 88% for the welding program.</textarea>
  <div id="prop"></div></fieldset>
-<fieldset><legend>Audit log (reviewer only)</legend><button class="sec" onclick="aud()">Show last entries</button><pre id="audit"></pre></fieldset>
+<fieldset><legend>Audit log (reviewers only)</legend><button class="sec" onclick="aud()">Show last entries</button><pre id="audit"></pre></fieldset>
 </main></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -61,9 +65,10 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const r=await fet
 async function logout(){await fetch('/api/logout',{method:'POST'});show(null)}
 const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
-async function ask(){const q=$('q').value.trim();if(!q)return;
+async function ask(){const q=$('q').value.trim();if(!q){$('out').innerHTML='<div class="empty">Type a question in Arabic or English, or tap an example above.</div>';return}
+ $('out').innerHTML='<div class="empty">Searching…</div>';
  const r=await (await api('/api/ask',{method:'POST',headers:J,body:JSON.stringify({q})})).json();
- $('ms').textContent=r.ms+' ms';
+ $('ms').textContent='Answered in '+r.ms+' ms';
  let h=`<div class="ans" dir="auto">${md(r.answer)}</div>`;
  h+=r.citations.map(c=>`<div class="cite" dir="auto">[${c.n}] <b>${esc(c.title)}</b> <span class="tag ${c.status}">${c.status}</span> v${c.version} · ${c.date} · ${c.source} · <code>${esc(c.path)}</code>
   <a href="/api/doc/${c.id}" target="_blank">open source</a>${c.warning?`<div class="warn">${esc(c.warning)}</div>`:''}<div>${esc(c.snippet)}</div></div>`).join('');
@@ -73,8 +78,8 @@ async function rec(){const r=await api('/api/filing/recommend',{method:'POST',he
  if(!r.ok){$('prop').innerHTML='<div class="warn">'+esc((await r.json()).detail)+'</div>';return}
  const p=await r.json();window.P=p;
  $('prop').innerHTML=`<div class="ans">Category: <b>${esc(p.category_name.en)}</b> (${esc(p.category_name.ar)})\nOwner: ${esc(p.owner_dept.en)}\nFolder: ${esc(p.folder)}\nTags: ${p.tags.join(', ')}\nConfidence: ${p.confidence}\nBasis: ${esc(p.basis)}\nStatus: <b>${p.status}</b> - nothing is recorded until a reviewer decides.</div>
- <div class="bar"><button onclick="dec('approve')">Approve</button><select id="oc">${(p.alternatives||[]).map(a=>`<option value="${a.category}">${esc(a.name)}</option>`).join('')}</select><button class="sec" onclick="dec('override')">Override with selected</button><button class="sec" onclick="dec('reject')">Reject</button></div><div id="dres"></div>`}
+ <div class="bar"><button onclick="dec('approve')">Approve and file (simulated)</button><select id="oc">${(p.alternatives||[]).map(a=>`<option value="${a.category}">${esc(a.name)}</option>`).join('')}</select><button class="sec" onclick="dec('override')">Override with selected</button><button class="sec" onclick="dec('reject')">Reject</button></div><div id="dres"></div>`}
 async function dec(action){const r=await api('/api/filing/decision',{method:'POST',headers:J,body:JSON.stringify({proposal_id:P.proposal_id,action,override_category:($('oc')||{}).value||''})});
- $('dres').innerHTML='<pre>'+esc(JSON.stringify(await r.json(),null,1))+'</pre>'}
-async function aud(){const r=await api('/api/audit');$('audit').textContent=r.ok?(await r.json()).map(x=>JSON.stringify(x)).join('\n'):'403: reviewer role required'}
+ const j=await r.json();$('dres').innerHTML=r.ok?`<div class="ans">Done: <b>${esc(j.action)}</b>${j.category?' → '+esc(j.category):''}. Recorded for audit; the source files are untouched.</div>`:`<div class="warn">${r.status===403?'Only a documentation reviewer can approve, override or reject. Sign in with a reviewer account.':esc(j.detail||'Could not record the decision')}</div>`}
+async function aud(){const r=await api('/api/audit');$('audit').textContent=r.ok?(await r.json()).map(x=>JSON.stringify(x)).join('\n'):'This section is for documentation reviewers only. Sign in with a reviewer account to see it.'}
 </script></body></html>
