@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pdfplumber
+reportlab
+arabic-reshaper
+python-bidi
+pytest
+httpx

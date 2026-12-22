@@ -1,0 +1,39 @@
+{
+ "guest": {
+  "name": "Guest (public records only)",
+  "roles": [
+   "public"
+  ]
+ },
+ "staff": {
+  "name": "General staff",
+  "roles": [
+   "public",
+   "internal"
+  ]
+ },
+ "procurement": {
+  "name": "Procurement officer",
+  "roles": [
+   "public",
+   "internal",
+   "procurement"
+  ]
+ },
+ "hr": {
+  "name": "HR manager",
+  "roles": [
+   "public",
+   "internal",
+   "hr"
+  ]
+ },
+ "reviewer": {
+  "name": "Documentation reviewer",
+  "roles": [
+   "public",
+   "internal",
+   "reviewer"
+  ]
+ }
+}

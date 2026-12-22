@@ -1,0 +1,222 @@
+{
+ "_note": "TEAM-WRITTEN synthetic filing guide. CAVT's official documentation classification guide has not been supplied; replace this file when it is.",
+ "categories": [
+  {
+   "id": "POL",
+   "name_en": "Policies and procedures",
+   "name_ar": "السياسات والإجراءات",
+   "owner_dept": "QA",
+   "folder": "{dept}/Policies",
+   "tags": [
+    "policy",
+    "procedure"
+   ],
+   "keywords_en": [
+    "policy",
+    "procedure",
+    "guideline",
+    "regulation"
+   ],
+   "keywords_ar": [
+    "سياسة",
+    "إجراء",
+    "دليل",
+    "لائحة"
+   ]
+  },
+  {
+   "id": "TRP",
+   "name_en": "Training reports",
+   "name_ar": "تقارير التدريب",
+   "owner_dept": "TRN",
+   "folder": "Training_Affairs/Reports",
+   "tags": [
+    "training",
+    "report"
+   ],
+   "keywords_en": [
+    "training",
+    "report",
+    "attendance",
+    "completion",
+    "program"
+   ],
+   "keywords_ar": [
+    "تدريب",
+    "تقرير",
+    "حضور",
+    "إنجاز",
+    "برنامج"
+   ]
+  },
+  {
+   "id": "PAR",
+   "name_en": "Partner agreements and correspondence",
+   "name_ar": "اتفاقيات ومراسلات الشركاء",
+   "owner_dept": "PAR",
+   "folder": "DIWAN/Partners",
+   "tags": [
+    "partner",
+    "agreement"
+   ],
+   "keywords_en": [
+    "partner",
+    "agreement",
+    "memorandum",
+    "mou",
+    "cooperation"
+   ],
+   "keywords_ar": [
+    "شريك",
+    "اتفاقية",
+    "مذكرة",
+    "تعاون"
+   ]
+  },
+  {
+   "id": "MIN",
+   "name_en": "Meeting minutes",
+   "name_ar": "محاضر الاجتماعات",
+   "owner_dept": "REC",
+   "folder": "{dept}/Minutes",
+   "tags": [
+    "minutes",
+    "meeting"
+   ],
+   "keywords_en": [
+    "minutes",
+    "meeting",
+    "decisions",
+    "agenda"
+   ],
+   "keywords_ar": [
+    "محضر",
+    "اجتماع",
+    "قرارات"
+   ]
+  },
+  {
+   "id": "FIN",
+   "name_en": "Finance and budget",
+   "name_ar": "المالية والموازنة",
+   "owner_dept": "FIN",
+   "folder": "Finance/Budget",
+   "tags": [
+    "finance",
+    "budget"
+   ],
+   "keywords_en": [
+    "budget",
+    "invoice",
+    "expenditure",
+    "finance",
+    "payment"
+   ],
+   "keywords_ar": [
+    "موازنة",
+    "فاتورة",
+    "إنفاق",
+    "مالي",
+    "دفع"
+   ]
+  },
+  {
+   "id": "PRC",
+   "name_en": "Procurement and tenders",
+   "name_ar": "المشتريات والعطاءات",
+   "owner_dept": "PRC",
+   "folder": "Procurement/Tenders",
+   "tags": [
+    "procurement",
+    "tender"
+   ],
+   "keywords_en": [
+    "tender",
+    "bid",
+    "quotation",
+    "purchase",
+    "supplier",
+    "vendor"
+   ],
+   "keywords_ar": [
+    "عطاء",
+    "عرض",
+    "شراء",
+    "مورد"
+   ]
+  },
+  {
+   "id": "HRR",
+   "name_en": "Human resources (restricted)",
+   "name_ar": "الموارد البشرية (مقيد)",
+   "owner_dept": "HR",
+   "folder": "Human_Resources/Restricted",
+   "tags": [
+    "hr",
+    "restricted"
+   ],
+   "keywords_en": [
+    "salary",
+    "disciplinary",
+    "employee",
+    "leave",
+    "recruitment"
+   ],
+   "keywords_ar": [
+    "راتب",
+    "انضباط",
+    "موظف",
+    "إجازة",
+    "تعيين"
+   ]
+  },
+  {
+   "id": "OPS",
+   "name_en": "Facilities and maintenance",
+   "name_ar": "المرافق والصيانة",
+   "owner_dept": "OPS",
+   "folder": "Operations_and_Facilities/Maintenance",
+   "tags": [
+    "facilities",
+    "maintenance"
+   ],
+   "keywords_en": [
+    "maintenance",
+    "equipment",
+    "inspection",
+    "workshop",
+    "repair"
+   ],
+   "keywords_ar": [
+    "صيانة",
+    "معدات",
+    "فحص",
+    "ورشة",
+    "إصلاح"
+   ]
+  },
+  {
+   "id": "CIR",
+   "name_en": "Circulars and notices",
+   "name_ar": "التعاميم والإشعارات",
+   "owner_dept": "REC",
+   "folder": "{dept}/Circulars",
+   "tags": [
+    "circular",
+    "notice"
+   ],
+   "keywords_en": [
+    "circular",
+    "notice",
+    "announcement",
+    "reminder"
+   ],
+   "keywords_ar": [
+    "تعميم",
+    "إشعار",
+    "إعلان",
+    "تذكير"
+   ]
+  }
+ ]
+}

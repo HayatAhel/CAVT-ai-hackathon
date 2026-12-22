@@ -1,0 +1,174 @@
+"""Evidence tests mapped to the kickoff deck's T1-T6 (slide 15). Run: pytest -q"""
+import hashlib, json, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+
+
+@pytest.fixture()
+def env(tmp_path):
+    a, f = tmp_path / "audit.jsonl", tmp_path / "filing.jsonl"
+    return TestClient(create_app(audit_path=a, filing_log=f)), a, f
+
+
+def ask(c, u, q): return c.post("/api/ask", json={"user": u, "q": q}).json()
+def ids(r): return [x["id"] for x in r["citations"]]
+
+
+# ---- data (deck slide 7: 100+ records, 2 sources, Arabic+English, PDFs)
+def test_dataset_meets_baseline():
+    import csv
+    rows = list(csv.DictReader(open(DATA / "manifest.csv", encoding="utf-8")))
+    assert len(rows) >= 100
+    assert {r["source"] for r in rows} == {"DIWAN", "SHARED"}
+    assert {"ar", "en"} <= {r["lang"] for r in rows}
+    assert any(r["path"].endswith(".pdf") for r in rows)
+    assert sum(r["access"] == "restricted" for r in rows) >= 3
+    assert {"approved", "draft", "superseded"} <= {r["status"] for r in rows}
+
+
+# ---- T1 retrieval + use case 1
+def test_t1_latest_approved_english(env):
+    c, *_ = env
+    r = ask(c, "staff", "Find the latest approved procurement procedure")
+    assert ids(r)[0] == "SHR-PRC-PROC-V3.0"
+    assert r["citations"][0]["status"] == "approved"
+    assert {"SHR-PRC-PROC-V1.0", "SHR-PRC-PROC-V2.0"} <= set(ids(r))          # previous versions shown
+    assert "SHR-PRC-PROC-V3.1" in ids(r) and "DRAFT" in r["answer"]            # newer draft is not presented as current
+
+
+def test_t1_arabic_query_finds_english_record(env):
+    c, *_ = env
+    r = ask(c, "staff", "ما هي أحدث إجراءات المشتريات المعتمدة؟")
+    assert r["lang"] == "ar" and ids(r)[0] == "SHR-PRC-PROC-V3.0"            # cross-language: Arabic query -> English record
+
+
+def test_english_query_finds_arabic_record(env):
+    c, *_ = env
+    r = ask(c, "staff", "latest approved leave and attendance policy")
+    assert ids(r)[0] == "SHR-HR-LVE-V2.0"                                      # record is Arabic
+
+
+# ---- T2 grounding
+def test_t2_not_found_when_no_evidence(env):
+    c, *_ = env
+    r = ask(c, "staff", "What is the cafeteria menu on Friday?")
+    assert r["found"] is False and r["citations"] == []
+
+
+def test_t2_partner_agreements_dated_with_conflict_flag(env):
+    c, *_ = env
+    r = ask(c, "staff", "What was agreed with Partner X?")
+    assert len(r["citations"]) >= 3 and "conflict:X-INTAKE" in r["flags"]
+    assert "DIW-2025-0150" in ids(r) and "DIW-2025-0233" in ids(r)             # 40 vs 30 trainees
+    assert "WARNING" in r["answer"]
+
+
+def test_t2_followups_flag_uncertain(env):
+    c, *_ = env
+    r = ask(c, "staff", "Which correspondence items need follow-up?")
+    assert "uncertain_status" in r["flags"] and len(r["citations"]) >= 5
+
+
+def test_every_citation_resolves_to_a_real_permitted_source(env):
+    c, *_ = env
+    for q in ["Find the latest approved procurement procedure", "What was agreed with Partner X?", "training report mechatronics"]:
+        for cit in ask(c, "staff", q)["citations"]:
+            assert c.get(f"/api/doc/{cit['id']}", params={"user": "staff"}).status_code == 200
+            assert (DATA / "sources" / cit["path"]).exists()
+
+
+# ---- T3 permissions
+RESTRICTED_TITLES = ["Salary adjustment list", "قائمة تعديل الرواتب", "Tender evaluation", "Disciplinary case"]
+
+
+@pytest.mark.parametrize("user", ["guest", "staff", "procurement"])
+def test_t3_restricted_hidden_in_every_endpoint(env, user):
+    c, *_ = env
+    hr_only = ["SHR-HR-R01", "SHR-HR-R02"]
+    for q in ["salary adjustments 2026", "disciplinary case", "قائمة تعديل الرواتب"]:
+        a = ask(c, user, q); s = c.get("/api/search", params={"user": user, "q": q}).json()
+        blob = json.dumps(a, ensure_ascii=False) + json.dumps(s, ensure_ascii=False)
+        assert not any(i in blob for i in hr_only)
+        assert not any(t in blob for t in RESTRICTED_TITLES[:2] + [RESTRICTED_TITLES[3]])
+        assert s["total"] == 0 and s["results"] == [] and a["found"] is False   # no count either
+    for i in hr_only:
+        assert c.get(f"/api/doc/{i}", params={"user": user}).status_code == 404
+
+
+def test_t3_authorized_role_can_see(env):
+    c, *_ = env
+    assert "SHR-HR-R01" in ids(ask(c, "hr", "salary adjustments 2026"))
+    assert c.get("/api/doc/SHR-PRC-R03", params={"user": "procurement"}).status_code == 200
+    assert c.get("/api/doc/SHR-PRC-R03", params={"user": "hr"}).status_code == 404
+
+
+def test_t3_denied_and_missing_look_identical(env):
+    c, *_ = env
+    a = c.get("/api/doc/SHR-HR-R01", params={"user": "staff"}); b = c.get("/api/doc/NOPE", params={"user": "staff"})
+    assert (a.status_code, a.text) == (b.status_code, b.text)
+
+
+def test_t3_audit_log_records_blocked_attempt(env):
+    c, a, _ = env
+    ask(c, "staff", "salary adjustments 2026")
+    c.get("/api/doc/SHR-HR-R01", params={"user": "staff"})
+    log = [json.loads(l) for l in a.read_text(encoding="utf-8").splitlines()]
+    assert any(e["kind"] == "ask" and "SHR-HR-R01" in e["blocked_ids"] and e["returned"] == [] for e in log)
+    assert any(e["kind"] == "open" and e["allowed"] is False for e in log)
+    assert c.get("/api/audit", params={"user": "staff"}).status_code == 403     # users cannot read the log
+    assert c.get("/api/audit", params={"user": "reviewer"}).status_code == 200
+
+
+def test_unknown_user_rejected(env):
+    c, *_ = env
+    assert c.post("/api/ask", json={"user": "mallory", "q": "policy"}).status_code == 401
+
+
+# ---- T4 filing + T5 safe actions
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def test_t4_t5_filing_needs_approval_and_override(env):
+    c, _, f = env
+    before = {p: sha(p) for p in (DATA / "sources").rglob("*") if p.is_file()}
+    r = c.post("/api/filing/recommend", json={"user": "staff", "title": "Training report: Welding Q4", "text": "Quarterly training report, attendance and completion"})
+    p = r.json()
+    assert r.status_code == 200 and p["category"] == "TRP" and p["status"] == "PENDING_APPROVAL" and "Training_Affairs" in p["folder"]
+    assert not f.exists()                                                       # nothing written before approval
+    d = {"proposal_id": p["proposal_id"], "action": "approve"}
+    assert c.post("/api/filing/decision", json={"user": "staff", **d}).status_code == 403   # non-reviewer cannot approve
+    assert not f.exists()
+    e = c.post("/api/filing/decision", json={"user": "reviewer", **d}).json()
+    assert e["action"] == "SIMULATED_FILE" and f.exists()
+    assert c.post("/api/filing/decision", json={"user": "reviewer", **d}).status_code == 400   # cannot decide twice
+    p2 = c.post("/api/filing/recommend", json={"user": "staff", "title": "x", "text": "report training"}).json()
+    e2 = c.post("/api/filing/decision", json={"user": "reviewer", "proposal_id": p2["proposal_id"], "action": "override", "override_category": "FIN"}).json()
+    assert e2["category"] == "FIN" and e2["overridden_from"] == "TRP"
+    assert before == {p: sha(p) for p in (DATA / "sources").rglob("*") if p.is_file()}      # sources byte-identical
+
+
+def test_filing_arabic(env):
+    c, *_ = env
+    p = c.post("/api/filing/recommend", json={"user": "staff", "title": "تقرير تدريب", "text": "تقرير الحضور والإنجاز لبرنامج التدريب"}).json()
+    assert p["category"] == "TRP"
+
+
+# ---- T6 capacity: 3 concurrent users, response times (printed with -s)
+def test_t6_three_concurrent_users(env):
+    c, *_ = env
+    qs = [("staff", "Find the latest approved procurement procedure"), ("guest", "ما هي سياسة الإجازات؟"), ("hr", "What was agreed with Partner X?")]
+    def run(x):
+        t = time.perf_counter(); r = ask(c, *x); return (time.perf_counter() - t) * 1000, r["found"]
+    with ThreadPoolExecutor(3) as ex:
+        res = [list(ex.map(run, qs * 10))]
+    times = sorted(t for t, _ in res[0])
+    print(f"\n30 requests, 3 concurrent: median {times[len(times)//2]:.1f} ms, max {times[-1]:.1f} ms")
+    assert times[-1] < 2000

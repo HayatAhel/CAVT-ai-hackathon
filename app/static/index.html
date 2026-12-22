@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAVT AI Documentation Officer (prototype)</title>
+<style>
+ body{font:15px system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#222}
+ h1{font-size:20px;margin:0 0 4px} .sub{color:#666;font-size:13px;margin-bottom:12px}
+ .bar{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap} input,select,button,textarea{font:inherit;padding:8px;border:1px solid #bbb;border-radius:6px}
+ input[type=text]{flex:1;min-width:200px} button{background:#0b5cad;color:#fff;border:0;cursor:pointer} button.sec{background:#eee;color:#222;border:1px solid #bbb}
+ .ans{white-space:pre-wrap;background:#f6f8fa;border-radius:8px;padding:12px;margin:10px 0;line-height:1.5}
+ .cite{border:1px solid #ddd;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px} .warn{color:#b00020;font-weight:600}
+ .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:#e6eefb} .approved{background:#dff5e1}.superseded{background:#eee}.draft{background:#fff1cc}
+ pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;padding:8px;border-radius:6px} fieldset{border:1px solid #ddd;border-radius:8px;margin-top:18px}
+ .ex button{background:#eef3fa;color:#0b5cad;border:1px solid #c8d8ee;font-size:13px;padding:4px 8px}
+</style></head><body>
+<h1>CAVT AI Documentation Officer</h1>
+<div class="sub">Prototype on SYNTHETIC data only. Every answer cites its sources; restricted records are removed before searching.</div>
+<div class="bar"><label>Acting as: <select id="user"></select></label><span class="sub" id="ms"></span></div>
+<div class="bar ex" id="ex"></div>
+<div class="bar"><input type="text" id="q" dir="auto" placeholder="Ask in Arabic or English..."><button onclick="ask()">Ask</button></div>
+<div id="out"></div>
+<fieldset><legend>Filing recommendation (needs human approval)</legend>
+ <div class="bar"><input type="text" id="ftitle" dir="auto" value="Training report: Welding program Q4 2026"><button class="sec" onclick="rec()">Recommend</button></div>
+ <textarea id="ftext" dir="auto" rows="3" style="width:100%">Quarterly training report. Attendance 91%, completion 88% for the welding program.</textarea>
+ <div id="prop"></div></fieldset>
+<fieldset><legend>Audit log (reviewer only)</legend><button class="sec" onclick="aud()">Show last entries</button><pre id="audit"></pre></fieldset>
+<script>
+const $=id=>document.getElementById(id);
+const EX=["Find the latest approved procurement procedure","ما هي أحدث إجراءات المشتريات المعتمدة؟","What was agreed with Partner X?","Which correspondence items need follow-up?","What are the salary adjustments for 2026?","What is the cafeteria menu on Friday?"];
+$('ex').innerHTML=EX.map((e,i)=>`<button onclick="$('q').value=EX[${i}];ask()" dir="auto">${e}</button>`).join('');
+fetch('/api/users').then(r=>r.json()).then(u=>{$('user').innerHTML=Object.entries(u).map(([k,v])=>`<option value="${k}">${v.name} (${k})</option>`).join('');$('user').value='staff'});
+const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+async function ask(){const q=$('q').value.trim();if(!q)return;
+ const r=await (await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('user').value,q})})).json();
+ $('ms').textContent=r.ms+' ms';
+ let h=`<div class="ans" dir="auto">${md(r.answer)}</div>`;
+ h+=r.citations.map(c=>`<div class="cite" dir="auto">[${c.n}] <b>${esc(c.title)}</b> <span class="tag ${c.status}">${c.status}</span> v${c.version} · ${c.date} · ${c.source} · <code>${esc(c.path)}</code>
+  <a href="/api/doc/${c.id}?user=${$('user').value}" target="_blank">open source</a>${c.warning?`<div class="warn">${esc(c.warning)}</div>`:''}<div>${esc(c.snippet)}</div></div>`).join('');
+ $('out').innerHTML=h}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+async function rec(){const r=await fetch('/api/filing/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('user').value,title:$('ftitle').value,text:$('ftext').value})});
+ if(!r.ok){$('prop').innerHTML='<div class="warn">'+esc((await r.json()).detail)+'</div>';return}
+ const p=await r.json();window.P=p;
+ $('prop').innerHTML=`<div class="ans">Category: <b>${esc(p.category_name.en)}</b> (${esc(p.category_name.ar)})\nOwner: ${esc(p.owner_dept.en)}\nFolder: ${esc(p.folder)}\nTags: ${p.tags.join(', ')}\nConfidence: ${p.confidence}\nBasis: ${esc(p.basis)}\nStatus: <b>${p.status}</b> - nothing is recorded until a reviewer decides.</div>
+ <div class="bar"><button onclick="dec('approve')">Approve</button><select id="oc">${(p.alternatives||[]).map(a=>`<option value="${a.category}">${esc(a.name)}</option>`).join('')}</select><button class="sec" onclick="dec('override')">Override with selected</button><button class="sec" onclick="dec('reject')">Reject</button></div><div id="dres"></div>`}
+async function dec(action){const r=await fetch('/api/filing/decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('user').value,proposal_id:P.proposal_id,action,override_category:($('oc')||{}).value||''})});
+ $('dres').innerHTML='<pre>'+esc(JSON.stringify(await r.json(),null,1))+'</pre>'}
+async function aud(){const r=await fetch('/api/audit?user='+$('user').value);$('audit').textContent=r.ok?(await r.json()).map(x=>JSON.stringify(x)).join('\n'):'403: reviewer role required'}
+</script></body></html>

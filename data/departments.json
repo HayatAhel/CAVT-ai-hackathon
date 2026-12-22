@@ -1,0 +1,42 @@
+{
+ "PRC": {
+  "en": "Procurement",
+  "ar": "المشتريات"
+ },
+ "QA": {
+  "en": "Quality Assurance",
+  "ar": "ضمان الجودة"
+ },
+ "TRN": {
+  "en": "Training Affairs",
+  "ar": "شؤون التدريب"
+ },
+ "IT": {
+  "en": "Information Technology",
+  "ar": "تكنولوجيا المعلومات"
+ },
+ "REC": {
+  "en": "Records Management",
+  "ar": "إدارة السجلات"
+ },
+ "HR": {
+  "en": "Human Resources",
+  "ar": "الموارد البشرية"
+ },
+ "PRG": {
+  "en": "Programs and Curriculum",
+  "ar": "البرامج والمناهج"
+ },
+ "OPS": {
+  "en": "Operations and Facilities",
+  "ar": "العمليات والمرافق"
+ },
+ "PAR": {
+  "en": "Industry Partnerships",
+  "ar": "الشراكات الصناعية"
+ },
+ "FIN": {
+  "en": "Finance",
+  "ar": "الشؤون المالية"
+ }
+}
