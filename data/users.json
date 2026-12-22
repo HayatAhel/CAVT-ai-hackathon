@@ -1,16 +1,24 @@
 {
  "guest": {
-  "name": "Guest (public records only)",
+  "name": "Guest",
   "roles": [
    "public"
-  ]
+  ],
+  "staff_id": "CAVT-1000",
+  "password_hash": "d26f9d665dd34b2c1335579bbc4a2180$e7fc03ee151be4256ccb9736ac58eb89645f0b71dfef4fcf9e715057995e6589",
+  "title": "Guest",
+  "what": "A visitor with no staff access. Can only read public information such as courses, admission requirements, contact details and opening hours."
  },
  "staff": {
   "name": "General staff",
   "roles": [
    "public",
    "internal"
-  ]
+  ],
+  "staff_id": "CAVT-1001",
+  "password_hash": "b2da28d5cf686434facd7437cad38deb$bbb5059ad59c4366483a8d5c29dafc6087ca68e316b5c0752049362d31927b13",
+  "title": "General staff",
+  "what": "A regular CAVT employee. Can search and read internal records, and suggest where a new document should be filed."
  },
  "procurement": {
   "name": "Procurement officer",
@@ -18,7 +26,11 @@
    "public",
    "internal",
    "procurement"
-  ]
+  ],
+  "staff_id": "CAVT-1002",
+  "password_hash": "fec6b7af52511525aa2076460b3b5cb3$4d883026d230bc573a7cd0aac5af26d7186cad5e5d140f8edd00e4718a16b752",
+  "title": "Procurement officer",
+  "what": "The person who handles buying equipment and services for CAVT, including tenders (formal bidding for large purchases). Also opens restricted procurement records such as tender scores."
  },
  "hr": {
   "name": "HR manager",
@@ -26,7 +38,11 @@
    "public",
    "internal",
    "hr"
-  ]
+  ],
+  "staff_id": "CAVT-1003",
+  "password_hash": "7135bf981c19f5f4b95b3da56904ff43$24d2c0d4f242d7cabaf1cb79e1fcbd90aab93499bca5f72abda1e2e1f7128c19",
+  "title": "HR manager",
+  "what": "The person responsible for staff matters: leave, salaries and disciplinary cases. Also opens restricted HR records."
  },
  "reviewer": {
   "name": "Documentation reviewer",
@@ -34,6 +50,10 @@
    "public",
    "internal",
    "reviewer"
-  ]
+  ],
+  "staff_id": "CAVT-1004",
+  "password_hash": "62e95d03ffbee0283b1d5e3607bb8309$a0682087941d4fd577c2a21561935e81b01fe4c4042f416e6e4946481a6774e4",
+  "title": "Documentation reviewer",
+  "what": "The person who checks filing suggestions and approves, changes or rejects them before anything is filed. Also reads the audit log (who searched or opened what)."
  }
 }

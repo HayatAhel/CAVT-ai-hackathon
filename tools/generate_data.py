@@ -240,6 +240,21 @@ while len(RECORDS) < 112:
     add(id=rid, source="SHARED", folder=f"{de.replace(' ', '_')}/Circulars", title_en=f"Circular {rid}", title_ar=f"تعميم {rid}", doc_type="circular", dept=dept,
         date=d, lang=lg, body=body, topic="circular")
 
+# ---------------------------------------------------------------- 8. PUBLIC records (what a guest may see). Added after padding so earlier records are unchanged.
+PUBLIC = [
+    ("PUB-001", "PRG", "en", "Course catalogue 2026", "كتالوج الدورات 2026", "2026-01-05",
+     "CAVT course catalogue 2026\nPrograms offered: welding, mechatronics, solar photovoltaic installation, automotive maintenance, and logistics operations.\nEach program has a theory part at the center and a practical internship with an industry partner.\nSYNTHETIC SAMPLE."),
+    ("PUB-002", "PRG", "ar", "Admission requirements", "شروط القبول", "2026-01-05",
+     "شروط القبول في برامج المركز\nيشترط أن يكون المتقدم حاصلا على شهادة الثانوية العامة أو ما يعادلها.\nيقدم الطلب عبر الموقع الإلكتروني مع صورة عن الهوية وكشف العلامات.\nيخضع المتقدم لمقابلة قصيرة قبل القبول النهائي.\nعينة وهمية."),
+    ("PUB-003", "OPS", "en", "Contact details", "معلومات الاتصال", "2026-01-05",
+     "CAVT contact details\nMain phone: +962 6 000 0000 (dummy number).\nEmail: info@example.invalid (dummy address).\nAddress: Amman, Jordan (dummy address).\nFor admission questions please use the admission desk.\nSYNTHETIC SAMPLE."),
+    ("PUB-004", "OPS", "ar", "Opening hours", "ساعات الدوام", "2026-01-05",
+     "ساعات الدوام الرسمي للمركز\nمن الأحد إلى الخميس: من الساعة الثامنة صباحا حتى الرابعة مساء.\nالجمعة والسبت عطلة رسمية.\nمكتب القبول يستقبل المراجعين حتى الثالثة مساء.\nعينة وهمية."),
+]
+for rid, dept, lg, te, ta, d, body in PUBLIC:
+    add(id=rid, source="SHARED", folder="Public_Information", title_en=te, title_ar=ta, doc_type="public", dept=dept, date=d, lang=lg,
+        access="public", body=body, topic="public")
+
 # ---------------------------------------------------------------- write files
 def write_pdf(path, text):
     from reportlab.lib.pagesizes import A4
@@ -278,12 +293,19 @@ with open(DATA / "manifest.csv", "w", newline="", encoding="utf-8") as f:
 
 # ---------------------------------------------------------------- users and filing guide (OUR OWN, not CAVT's official guide)
 users = {
-    "guest": {"name": "Guest (public records only)", "roles": ["public"]},
+    "guest": {"name": "Guest", "roles": ["public"]},
     "staff": {"name": "General staff", "roles": ["public", "internal"]},
     "procurement": {"name": "Procurement officer", "roles": ["public", "internal", "procurement"]},
     "hr": {"name": "HR manager", "roles": ["public", "internal", "hr"]},
     "reviewer": {"name": "Documentation reviewer", "roles": ["public", "internal", "reviewer"]},
 }
+# DUMMY demo accounts: staff ID + password "demo-<account>". Only salted hashes are stored.
+import sys; sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from app.auth import hash_password
+ROLE_TEXT = {"guest": ["Guest", "A visitor with no staff access. Can only read public information such as courses, admission requirements, contact details and opening hours."], "staff": ["General staff", "A regular CAVT employee. Can search and read internal records, and suggest where a new document should be filed."], "procurement": ["Procurement officer", "The person who handles buying equipment and services for CAVT, including tenders (formal bidding for large purchases). Also opens restricted procurement records such as tender scores."], "hr": ["HR manager", "The person responsible for staff matters: leave, salaries and disciplinary cases. Also opens restricted HR records."], "reviewer": ["Documentation reviewer", "The person who checks filing suggestions and approves, changes or rejects them before anything is filed. Also reads the audit log (who searched or opened what)."]}
+for i, (k, v) in enumerate(users.items()):
+    v["title"], v["what"] = ROLE_TEXT[k]
+    v["staff_id"] = f"CAVT-{1000 + i}"; v["password_hash"] = hash_password("demo-" + k)
 (DATA / "users.json").write_text(json.dumps(users, indent=1), encoding="utf-8")
 
 guide = {"_note": "TEAM-WRITTEN synthetic filing guide. CAVT's official documentation classification guide has not been supplied; replace this file when it is.",

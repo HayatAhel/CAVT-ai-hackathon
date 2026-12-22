@@ -6,3 +6,5 @@ arabic-reshaper
 python-bidi
 pytest
 httpx
+python-multipart
+python-docx

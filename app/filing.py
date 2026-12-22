@@ -9,13 +9,28 @@ from .textproc import tokens
 
 
 class Filing:
-    def __init__(self, data=DATA, log_path=None):
+    def __init__(self, data=DATA, log_path=None, state_path=None):
         self.guide = json.loads((Path(data) / "filing_guide.json").read_text(encoding="utf-8"))
         self.depts = json.loads((Path(data) / "departments.json").read_text(encoding="utf-8"))
         self.log_path = Path(log_path or Path(data) / "filing_log.jsonl")
-        self.proposals = {}
+        self.state_path = Path(state_path) if state_path else None
+        self.proposals = json.loads(self.state_path.read_text(encoding="utf-8")) if self.state_path and self.state_path.exists() else {}
         for c in self.guide["categories"]:
             c["_kw"] = {t for w in c["keywords_en"] + c["keywords_ar"] for t in tokens(w)}
+
+    def save(self):
+        if self.state_path:
+            self.state_path.parent.mkdir(parents=True, exist_ok=True)
+            self.state_path.write_text(json.dumps(self.proposals, ensure_ascii=False), encoding="utf-8")
+
+    def unreadable(self, title: str, submitted_by: str, file_meta: dict):
+        """A file with no readable text (e.g. a scan) and no description: do NOT guess a category. A reviewer must choose one or reject."""
+        pid = uuid.uuid4().hex[:10]
+        prop = {"proposal_id": pid, "category": None, "category_name": {"en": "No suggestion", "ar": "لا يوجد اقتراح"}, "owner_dept": {"en": "-", "ar": "-"},
+                "folder": "-", "tags": [], "confidence": 0, "alternatives": [], "status": "PENDING_APPROVAL",
+                "basis": "no readable text in the file (probably a scan); OCR is not available in the prototype", "no_suggestion": True}
+        self.proposals[pid] = prop
+        return prop
 
     def recommend(self, text: str, title: str = "", dept: str = ""):
         toks = tokens(title) * 2 + tokens(text)
@@ -46,6 +61,7 @@ class Filing:
             raise KeyError("unknown or already decided proposal")
         entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "proposal_id": proposal_id, "reviewer": reviewer, "doc_ref": doc_ref, "decision": action}
         if action == "approve":
+            if not p.get("category"): raise ValueError("no suggested category: choose one and use 'file under selected', or reject")
             entry.update(action="SIMULATED_FILE", folder=p["folder"], category=p["category"])
         elif action == "override":
             c = next((x for x in self.guide["categories"] if x["id"] == override_category), None)
@@ -57,6 +73,7 @@ class Filing:
         else:
             raise ValueError("bad action")
         p["status"] = {"approve": "APPROVED", "override": "OVERRIDDEN", "reject": "REJECTED"}[action]
+        self.save()
         with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         return entry

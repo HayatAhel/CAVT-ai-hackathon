@@ -9,7 +9,7 @@ from .textproc import norm
 
 T = {
     "en": {
-        "notfound": "I could not find evidence for this in the records you are allowed to access, so I will not answer it.",
+        "notfound": "I could not find evidence for this in the records, so I will not answer it.",
         "latest": "The latest APPROVED version is **{title}** (version {ver}, dated {date}) [1]. {gist}",
         "no_approved": "I found this document series but none of its versions is approved [1].",
         "prev": "Earlier or other versions: ",
@@ -27,7 +27,7 @@ T = {
         "langname": {"en": "English", "ar": "Arabic"},
     },
     "ar": {
-        "notfound": "لم أجد دليلا على ذلك في السجلات المسموح لك بالاطلاع عليها، لذلك لن أجيب.",
+        "notfound": "لم أجد دليلا على ذلك في السجلات، لذلك لن أجيب.",
         "latest": "أحدث نسخة معتمدة هي **{title}** (الإصدار {ver}، بتاريخ {date}) [1]. {gist}",
         "no_approved": "وجدت سلسلة الوثيقة لكن لا يوجد إصدار معتمد منها [1].",
         "prev": "إصدارات سابقة أو أخرى: ",
